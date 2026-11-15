@@ -23,13 +23,14 @@ const FormattedMessage = ({ content }: { content: string }) => {
   };
 
   const renderFormattedText = (text: string): React.ReactNode[] => {
-    const linkRegex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:)[^\s)]+)\)/g;
     const parts: React.ReactNode[] = [];
     let lastIndex = 0;
     let match;
     while ((match = linkRegex.exec(text)) !== null) {
       if (match.index > lastIndex) parts.push(...renderBoldText(text.substring(lastIndex, match.index)));
-      parts.push(<a key={match.index} href={match[2]} target="_blank" rel="noopener noreferrer" className="text-[#19C3B1] underline underline-offset-2 hover:text-[#8BE9DF] transition-colors">{match[1]}</a>);
+      const external = /^https?:/.test(match[2]);
+      parts.push(<a key={match.index} href={match[2]} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="text-[#19C3B1] underline underline-offset-2 hover:text-[#8BE9DF] transition-colors">{match[1]}</a>);
       lastIndex = linkRegex.lastIndex;
     }
     if (lastIndex < text.length) parts.push(...renderBoldText(text.substring(lastIndex)));
