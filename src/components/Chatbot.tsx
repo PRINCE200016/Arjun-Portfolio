@@ -36,9 +36,15 @@ const FormattedMessage = ({ content }: { content: string }) => {
     return parts;
   };
 
+  // Normalise common model formatting: bold-wrapped links, "-"/"*" bullets, headings
+  const normalised = content
+    .replace(/\*\*(\[[^\]]+\]\([^)]+\))\*\*/g, '$1')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .replace(/^#{1,6}\s+(.*)$/gm, '**$1**');
+
   return (
     <div className="whitespace-pre-wrap leading-relaxed text-sm">
-      {content.split('\n').map((line, idx, arr) => (
+      {normalised.split('\n').map((line, idx, arr) => (
         <span key={idx}>{renderFormattedText(line)}{idx < arr.length - 1 && <br />}</span>
       ))}
     </div>
@@ -90,7 +96,7 @@ const Chatbot = () => {
     try {
       let botReply = '';
       try {
-        const res = await fetch('/api/chatbot/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: text, history: messages.slice(-4) }) });
+        const res = await fetch('/api/chatbot/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: text, history: messages.slice(-6) }) });
         if (res.ok) { const d = await res.json(); if (d.answer) botReply = d.answer; }
       } catch {}
       if (!botReply) botReply = getBotResponse(text, messages);
