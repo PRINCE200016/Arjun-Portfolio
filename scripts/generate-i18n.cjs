@@ -1981,6 +1981,37 @@ const allLangs = { en, hi, fr, es, pt, de, ja };
 
 for (const [code, data] of Object.entries(allLangs)) {
   const filePath = path.join(i18nDir, `${code}.json`);
+  // Project data now lives in src/data/galleryProjects.ts; drop the outdated copies kept above.
+  if (data.projects) delete data.projects.items;
+  // Merge the existing JSON files over the defaults above, so re-running this
+  // script never reverts later edits (hero, experience highlights, project copy).
+  if (fs.existsSync(filePath)) {
+    const fill = (gen, cur) => {
+      if (Array.isArray(gen) && Array.isArray(cur)) {
+        gen.forEach((g) => {
+          const match = g && g.id !== undefined ? cur.find((c) => c && c.id === g.id) : undefined;
+          if (match) fill(g, match);
+        });
+        return;
+      }
+      if (gen && cur && typeof gen === 'object' && typeof cur === 'object') {
+        for (const k of Object.keys(cur)) {
+          // The JSON files are the source of truth: their values win.
+          if (k in gen && gen[k] && typeof gen[k] === 'object' && cur[k] && typeof cur[k] === 'object') fill(gen[k], cur[k]);
+          else gen[k] = cur[k];
+        }
+      }
+    };
+    fill(data, JSON.parse(fs.readFileSync(filePath, 'utf8')));
+    if (data.projects) delete data.projects.items;
+  }
+  if (code === 'en' && data.projects) {
+    data.projects.heading = 'SELECTED WORK';
+    data.projects.intro = 'Production systems I designed and built end to end: a payment ledger, a multi-tenant SaaS and an AI travel planner, with real screenshots and measured results.';
+  }
+  const fixed = JSON.parse(JSON.stringify(data).split('K6 Load Testing').join('Load & Concurrency Testing'));
+  Object.keys(data).forEach((k) => delete data[k]);
+  Object.assign(data, fixed);
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
   console.log(`Generated ${code}.json (${(JSON.stringify(data).length / 1024).toFixed(1)} KB)`);
 }

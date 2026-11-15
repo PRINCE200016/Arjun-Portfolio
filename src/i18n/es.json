@@ -45,7 +45,22 @@
     ],
     "viewProjects": "VER PROYECTOS",
     "downloadResume": "DESCARGAR CV",
-    "contactMe": "CONSTRUYAMOS ALGO JUNTOS"
+    "contactMe": "CONSTRUYAMOS ALGO JUNTOS",
+    "tagline": "Construyo backends fiables en Java y Spring Boot: un libro mayor de pagos que nunca cobra dos veces, un SaaS multi-tenant en web y Android, y las aplicaciones empresariales que un negocio usa a diario.",
+    "proof": [
+      {
+        "value": "444 req/s",
+        "label": "Libro mayor de pagos HydraPay, 0 cobros dobles"
+      },
+      {
+        "value": "Web + Android",
+        "label": "SaaS para gimnasios SYNO, desplegado"
+      },
+      {
+        "value": "8 sistemas",
+        "label": "entregados en D-Table Analytics"
+      }
+    ]
   },
   "about": {
     "station": "02 — SOBRE MÍ",
@@ -71,7 +86,14 @@
         "title": "Desarrollador Apps Script",
         "institution": "D-Table Analytics, Bhopal",
         "type": "Trabajo",
-        "details": "Construcción y mantenimiento de aplicaciones comerciales empresariales con Google Apps Script, JavaScript, HTML, CSS y APIs de Google Sheets, incluidos sistemas RRHH, control de asistencia, O2D, compras FMS e inventario."
+        "details": "Desarrollador full stack de aplicaciones empresariales con Google Apps Script, JavaScript y las API de Google Sheets.",
+        "highlights": [
+          "Entregué 8 sistemas de negocio para operaciones de clientes: RR. HH., asistencia, pedido-a-despacho, FMS de compras y ventas, inventario, paneles ERP y un motor automático de programación de tareas.",
+          "Implementé control de acceso por roles, inicio de sesión único (SSO) y permisos por módulo en todas las aplicaciones integradas.",
+          "Mejoré el rendimiento con grandes volúmenes de Google Sheets mediante procesamiento por lotes, caché, carga diferida y menos llamadas al servidor.",
+          "Automaticé aprobaciones, tareas programadas, notificaciones e informes PDF/Excel/CSV; migré y concilié varios meses de datos de asistencia.",
+          "Trabajo directamente con clientes en requisitos, pruebas y soporte en producción."
+        ]
       },
       {
         "id": "full-stack-java-course",
@@ -167,7 +189,7 @@
         "title": "Rendimiento y Pruebas",
         "description": "Pruebas de carga, evaluación de concurrencia y aseguramiento de calidad de extremo a extremo.",
         "skills": [
-          "K6 Load Testing",
+          "Load & Concurrency Testing",
           "Query & Index Optimization",
           "Connection Pooling",
           "Client-side Pagination",
@@ -256,103 +278,7 @@
     "metricsLabel": "MÉTRICAS DE RENDIMIENTO",
     "liveDemo": "DEMO EN VIVO",
     "viewCode": "VER CÓDIGO",
-    "close": "CERRAR",
-    "items": [
-      {
-        "id": "hydrapay",
-        "title": "HydraPay — Motor de Liquidación Financiera y Libro Mayor de Partida Doble",
-        "shortTitle": "HydraPay",
-        "description": "Motor de liquidación financiera tolerante a fallos con contabilidad estricta de partida doble, idempotencia distribuida de 2 niveles y canalización Outbox + Kafka: probado hasta 10,482 TPS a 13.4 ms de latencia P99.",
-        "purpose": "Proporcionar un libro mayor financiero de alta concurrencia y sin pérdida de datos capaz de manejar miles de pagos simultáneos sin débitos duplicados.",
-        "problemSolved": "Elimina condiciones de carrera, transacciones duplicadas por caídas de red y bloqueos mutuos en bases de datos bajo alta carga.",
-        "architecture": "Capa de servicio Spring Boot, agrupación HikariCP, PostgreSQL 16 con restricciones de verificación, Redis y Apache Kafka.",
-        "keyFeatures": [
-          "Contabilidad estricta de partida doble que garantiza débitos iguales a créditos en cada transacción",
-          "Capa de idempotencia distribuida de dos niveles (bloqueos rápidos Redis SETNX + restricciones únicas PostgreSQL)",
-          "Patrón Transactional Outbox con Kafka para publicación garantizada de mensajes sin pérdidas",
-          "Bloqueo pesimista determinista (SELECT FOR UPDATE) ordenado por ID de cuenta para evitar interbloqueos",
-          "Batería de pruebas de carga distribuida K6 que valida la concurrencia en escenarios reales"
-        ],
-        "metrics": [
-          {
-            "label": "Rendimiento",
-            "value": "10,482 TPS"
-          },
-          {
-            "label": "Latencia P99",
-            "value": "13.4 ms"
-          },
-          {
-            "label": "Débitos Duplicados",
-            "value": "0 Fallos"
-          },
-          {
-            "label": "Bloqueos Mutuos",
-            "value": "0 Bloqueos"
-          }
-        ]
-      },
-      {
-        "id": "ai-chatbot",
-        "title": "Chatbot de Inteligencia Artificial",
-        "shortTitle": "AI Chatbot",
-        "description": "Aplicación full-stack con entrada de voz y texto, conectada mediante APIs RESTful para una comunicación fluida con OpenAI.",
-        "purpose": "Ofrecer un asistente interactivo inteligente con comprensión de lenguaje natural y respuestas por voz.",
-        "problemSolved": "Permite búsquedas por voz con manos libres y conversación continua con latencia mínima de respuesta.",
-        "architecture": "Frontend en React.js, capa de servicios Spring Boot, base de datos Supabase y API de OpenAI.",
-        "keyFeatures": [
-          "Modo dual de voz y texto con transmisión de respuestas en tiempo real",
-          "Pasarela Spring Boot con límite de peticiones y proxy seguro de APIs",
-          "Persistencia y registro histórico de conversaciones en base de datos Supabase",
-          "Interfaz moderna en React con animación interactiva de ondas de audio"
-        ]
-      },
-      {
-        "id": "ai-travel-planner",
-        "title": "Planificador de Viajes con IA",
-        "shortTitle": "TripMind AI",
-        "description": "Aplicación web que genera itinerarios de viaje personalizados según presupuesto, duración y preferencias, con desglose de costos.",
-        "purpose": "Facilitar la planificación de viajes completos con cronogramas realistas y estimaciones de gastos precisas.",
-        "problemSolved": "Elimina el estrés de planificar vacaciones al automatizar el cálculo de presupuestos y reservas según las restricciones del usuario.",
-        "architecture": "Lógica backend en Java y Spring Boot, almacenamiento en Supabase y cliente web interactivo.",
-        "keyFeatures": [
-          "Generación de itinerarios ajustados exactamente al presupuesto del viajero",
-          "Filtrado inteligente de destinos por proximidad geográfica",
-          "Visualización interactiva de presupuestos y cronograma por días",
-          "Diseño responsivo optimizado para navegación en teléfonos móviles"
-        ]
-      },
-      {
-        "id": "weather-web",
-        "title": "Aplicación Web del Clima",
-        "shortTitle": "Weather Web",
-        "description": "Aplicación web que ofrece pronósticos meteorológicos en tiempo real, consultas asíncronas y recuperación de errores.",
-        "purpose": "Proveer información del clima, tendencias de temperatura y humedad para ciudades de todo el mundo.",
-        "problemSolved": "Permite consultas instantáneas sin recargas pesadas de página, con gestión de errores ante desconexiones.",
-        "architecture": "Aplicación en JavaScript nativo ligero con integración asíncrona a la API de OpenWeather.",
-        "keyFeatures": [
-          "Búsqueda por ciudad con reporte en vivo de temperatura y estado climático",
-          "Peticiones asíncronas con reintentos automáticos ante cortes de red",
-          "Indicadores gráficos de velocidad del viento, presión y humedad",
-          "Respuestas instantáneas mediante almacenamiento en caché en el cliente"
-        ]
-      },
-      {
-        "id": "garden-view-resort",
-        "title": "Sitio Web Resort Garden View",
-        "shortTitle": "Garden View Resort",
-        "description": "Página web de hostelería que exhibe habitaciones, comodidades y reservas con un diseño elegante y moderno.",
-        "purpose": "Brindar a los huéspedes un portal atractivo para explorar suites y enviar solicitudes de reserva en línea.",
-        "problemSolved": "Mejora las reservas directas de clientes y optimiza los flujos de contacto para establecimientos hoteleros.",
-        "architecture": "Frontend en React conectado a microservicios Spring Boot y base de datos Supabase.",
-        "keyFeatures": [
-          "Catálogo interactivo de habitaciones con galerías y lista de servicios",
-          "Formulario de reserva con validación de datos y notificación al backend",
-          "Visualización de precios dinámicos y promociones vigentes",
-          "Compatibilidad total con computadoras, tabletas y teléfonos inteligentes"
-        ]
-      }
-    ]
+    "close": "CERRAR"
   },
   "contact": {
     "station": "06 — CONTACTO",

@@ -127,6 +127,38 @@ export default function ExperienceStation() {
                     {item.details}
                   </p>
 
+                  {/* Impact bullets (work entries) */}
+                  {(() => {
+                    const highlights = (item as { highlights?: string[] }).highlights;
+                    const tags = (item as { tags?: string[] }).tags;
+                    return (
+                      <>
+                        {highlights && highlights.length > 0 && (
+                          <ul className="mt-4 space-y-2">
+                            {highlights.map((h) => (
+                              <li key={h} className="relative pl-4 text-sm leading-relaxed text-white/75">
+                                <span
+                                  className="absolute left-0 top-[0.6em] h-1.5 w-1.5 rounded-full"
+                                  style={{ background: 'var(--ds-primary)' }}
+                                />
+                                {h}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {tags && tags.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {tags.map((tag) => (
+                              <span key={tag} className="tag-pill text-[10px]">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+
                   {/* Certificate link */}
                   {item.certificate && (
                     <a

@@ -45,7 +45,22 @@
     ],
     "viewProjects": "PROJEKTE ANSEHEN",
     "downloadResume": "LEBENSLAUF HERUNTERLADEN",
-    "contactMe": "GEMEINSAM ETWAS ERSCHAFFEN"
+    "contactMe": "GEMEINSAM ETWAS ERSCHAFFEN",
+    "tagline": "Ich baue zuverlässige Backends mit Java und Spring Boot: ein Zahlungs-Ledger, das nie doppelt abbucht, ein mandantenfähiges SaaS für Web und Android und die Unternehmensanwendungen, mit denen ein Betrieb täglich arbeitet.",
+    "proof": [
+      {
+        "value": "444 req/s",
+        "label": "HydraPay Zahlungs-Ledger, 0 Doppelbuchungen"
+      },
+      {
+        "value": "Web + Android",
+        "label": "SYNO Fitnessstudio-SaaS, live"
+      },
+      {
+        "value": "8 Systeme",
+        "label": "bei D-Table Analytics ausgeliefert"
+      }
+    ]
   },
   "about": {
     "station": "02 — ÜBER MICH",
@@ -71,7 +86,14 @@
         "title": "Apps Script-Entwickler",
         "institution": "D-Table Analytics, Bhopal",
         "type": "Beruf",
-        "details": "Entwicklung und Betreuung von Unternehmensanwendungen mit Google Apps Script, JavaScript, HTML, CSS und Google Sheets APIs, darunter Personalverwaltung, Zeiterfassung, O2D, Einkaufs-FMS und ERP-Dashboards."
+        "details": "Full-Stack-Entwickler für Unternehmensanwendungen auf Basis von Google Apps Script, JavaScript und Google-Sheets-APIs.",
+        "highlights": [
+          "8 Geschäftssysteme für Kundenprozesse ausgeliefert: HRMS, Anwesenheit, Order-to-Dispatch, Einkaufs- und Vertriebs-FMS, Lager, ERP-Dashboards und eine automatisierte Aufgabenplanung.",
+          "Rollenbasierte Zugriffe, Single Sign-on und Berechtigungen pro Modul über alle integrierten Anwendungen umgesetzt.",
+          "Performance bei großen Google-Sheets-Datenmengen durch Batch-Verarbeitung, Caching, verzögertes Laden und weniger Serveraufrufe verbessert.",
+          "Freigaben, geplante Jobs, Benachrichtigungen und PDF/Excel/CSV-Berichte automatisiert; mehrere Monate Anwesenheitsdaten migriert und abgeglichen.",
+          "Direkte Zusammenarbeit mit Kunden bei Anforderungen, Tests und Produktionssupport."
+        ]
       },
       {
         "id": "full-stack-java-course",
@@ -167,7 +189,7 @@
         "title": "Performance & Qualitätssicherung",
         "description": "Lasttests, Nebenläufigkeits-Benchmarks und ganzheitliche Qualitätssicherung.",
         "skills": [
-          "K6 Load Testing",
+          "Load & Concurrency Testing",
           "Query & Index Optimization",
           "Connection Pooling",
           "Client-side Pagination",
@@ -256,103 +278,7 @@
     "metricsLabel": "LEISTUNGSMETRIKEN",
     "liveDemo": "LIVE-DEMO",
     "viewCode": "CODE ANSEHEN",
-    "close": "SCHLIESSEN",
-    "items": [
-      {
-        "id": "hydrapay",
-        "title": "HydraPay — Finanzabrechnung & Doppelte Buchführungs-Engine",
-        "shortTitle": "HydraPay",
-        "description": "Fehlertolerante Finanzabrechnungs-Engine mit doppelter Buchführung, 2-stufiger verteilter Idempotenz und Outbox + Kafka-Pipeline — getestet bis 10.482 TPS bei 13,4 ms P99-Latenz.",
-        "purpose": "Bereitstellung eines Finanz-Ledgers ohne Datenverlust für tausende gleichzeitige Zahlungen ohne Doppelabbuchungen.",
-        "problemSolved": "Beseitigt Race Conditions, Transaktionsduplikate bei Netzwerk-Timeouts und Datenbank-Deadlocks unter hoher Last.",
-        "architecture": "Spring Boot-Serviceschicht, HikariCP-Connection-Pooling, PostgreSQL 16 mit Integritätsprüfungen, Redis und Apache Kafka.",
-        "keyFeatures": [
-          "Strikte doppelte Buchführung stellt sicher, dass Soll und Haben bei jeder Transaktion übereinstimmen",
-          "2-stufige verteilte Idempotenzebene (Redis SETNX-Sperren + PostgreSQL Unique Constraints)",
-          "Transactional Outbox Pattern mit Kafka für garantierte verlustfreie Nachrichtenübermittlung",
-          "Deterministisches pessimistisches Locking (SELECT FOR UPDATE) nach Konto-ID geordnet",
-          "Automatisierte verteilte K6-Lasttestsuite zur realitätsnahen Validierung"
-        ],
-        "metrics": [
-          {
-            "label": "Durchsatz",
-            "value": "10.482 TPS"
-          },
-          {
-            "label": "P99-Latenz",
-            "value": "13,4 ms"
-          },
-          {
-            "label": "Doppelabbuchungen",
-            "value": "0 Fehler"
-          },
-          {
-            "label": "DB-Deadlocks",
-            "value": "0 Deadlocks"
-          }
-        ]
-      },
-      {
-        "id": "ai-chatbot",
-        "title": "KI-Chatbot",
-        "shortTitle": "AI Chatbot",
-        "description": "Full-Stack-Anwendung mit Sprach- und Texteingabe, angebunden über REST-APIs für natürliche Interaktion mit OpenAI.",
-        "purpose": "Bereitstellung eines multimodalen interaktiven KI-Assistenten mit Sprachverarbeitung und Sprachausgabe.",
-        "problemSolved": "Ermöglicht freihändige Sprachsuche und unterbrechungsfreie Konversationen mit minimaler Antwortverzögerung.",
-        "architecture": "React.js-Frontend über REST-Schnittstellen mit Spring Boot verbunden, Supabase-Datenbank und OpenAI API.",
-        "keyFeatures": [
-          "Duale Sprach- und Texteingabe mit Echtzeit-Streaming der Antworten",
-          "Spring Boot-Gateway mit Ratenbegrenzung und geschütztem API-Proxy",
-          "Supabase-Integration zur Speicherung des Konversationsverlaufs",
-          "Moderne React-Oberfläche mit dynamischer Audiowellen-Visualisierung"
-        ]
-      },
-      {
-        "id": "ai-travel-planner",
-        "title": "KI-Gestützter Reiseplaner",
-        "shortTitle": "TripMind AI",
-        "description": "Intelligente Web-App, die maßgeschneiderte Reisepläne anhand von Budget, Reisedauer und Präferenzen generiert.",
-        "purpose": "Unterstützt Reisende bei der Erstellung realistischer Tagesabläufe mit genauen Kostenvoranschlägen.",
-        "problemSolved": "Befreit von langwieriger Reiseplanung durch automatische Budgetberechnung und passende Hotelvorschläge.",
-        "architecture": "Java & Spring Boot-Backend zur Verwaltung der Reisedaten, Supabase-Speicher und responsiver Client.",
-        "keyFeatures": [
-          "Budgetgenaue Erstellung von Tagesabläufen und Reiseaktivitäten",
-          "Dynamische Filterung von Reisezielen durch geografische Gruppierung",
-          "Interaktive Kostenaufstellung und Zeitleisten-Visualisierung",
-          "Für Smartphones optimierte, moderne Benutzeroberfläche"
-        ]
-      },
-      {
-        "id": "weather-web",
-        "title": "Echtzeit-Wetter-Webanwendung",
-        "shortTitle": "Weather Web",
-        "description": "Webanwendung für weltweite Wetterdaten in Echtzeit mit asynchronem Laden und Ausfallsicherheit.",
-        "purpose": "Liefert weltweite Wetterberichte, Temperaturtrends und Luftfeuchtigkeitswerte auf einen Klick.",
-        "problemSolved": "Schnelle Wetterabfrage ohne schwere Seitenladezeiten und mit stabiler Fehlerbehandlung bei Netzausfällen.",
-        "architecture": "Schlanke Vanilla JavaScript-Anwendung mit asynchroner OpenWeather-API-Anbindung.",
-        "keyFeatures": [
-          "Städtebasierte Suche mit sofortigem Wetter- und Temperaturbericht",
-          "Asynchrones Abrufen mit automatischer Wiederherstellung bei Verbindungsabbrüchen",
-          "Grafische Anzeigen für Temperatur, Windstärke und Luftfeuchtigkeit",
-          "Schnelle Reaktionszeiten dank clientseitiger Zwischenspeicherung"
-        ]
-      },
-      {
-        "id": "garden-view-resort",
-        "title": "Garden View Resort Website",
-        "shortTitle": "Garden View Resort",
-        "description": "Elegante Website für ein Urlaubshotel zur Präsentation von Suiten, Angeboten und direkten Buchungsanfragen.",
-        "purpose": "Bietet Gästen ein ansprechendes Portal zur Buchungsanfrage und Einsicht aller Hotelannehmlichkeiten.",
-        "problemSolved": "Steigert direkte Buchungsanfragen und vereinfacht den Kontakt für Hotelbetriebe.",
-        "architecture": "React-Frontend gekoppelt an Spring Boot-Dienste und Supabase-Datenbank.",
-        "keyFeatures": [
-          "Interaktiver Zimmerkatalog mit Bildergalerien und Ausstattungslisten",
-          "Buchungsformular mit automatischer Datenvalidierung und Backend-Benachrichtigung",
-          "Anzeige saisonaler Angebote und aktueller Zimmerpreise",
-          "Vollkommen responsives Design auf Smartphones, Tablets und Desktop-PCs"
-        ]
-      }
-    ]
+    "close": "SCHLIESSEN"
   },
   "contact": {
     "station": "06 — KONTAKT",

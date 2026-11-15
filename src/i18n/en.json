@@ -45,7 +45,22 @@
     ],
     "viewProjects": "VIEW PROJECTS",
     "downloadResume": "DOWNLOAD RESUME",
-    "contactMe": "LET'S BUILD SOMETHING"
+    "contactMe": "LET'S BUILD SOMETHING",
+    "tagline": "I build reliable backends in Java and Spring Boot: a payment ledger that never double-charges, a multi-tenant SaaS on web and Android, and the enterprise apps a business runs on every day.",
+    "proof": [
+      {
+        "value": "444 req/s",
+        "label": "HydraPay payment ledger, 0 double debits"
+      },
+      {
+        "value": "Web + Android",
+        "label": "SYNO gym SaaS, deployed"
+      },
+      {
+        "value": "8 systems",
+        "label": "shipped at D-Table Analytics"
+      }
+    ]
   },
   "about": {
     "station": "02 — ABOUT",
@@ -71,7 +86,14 @@
         "title": "Apps Script Developer",
         "institution": "D-Table Analytics, Bhopal",
         "type": "Work",
-        "details": "Building and maintaining enterprise business applications with Google Apps Script, JavaScript, HTML, CSS, and Google Sheets APIs, including HRMS, Attendance Management, Order-to-Dispatch (O2D), Purchase FMS, Inventory Management, Sales FMS, ERP dashboards, and an Enterprise Task Consolidator & Automated Scheduling Engine."
+        "details": "Full-stack developer for enterprise business applications built on Google Apps Script, JavaScript and Google Sheets APIs.",
+        "highlights": [
+          "Delivered 8 business systems for client operations: HRMS, attendance, order-to-dispatch, purchase and sales FMS, inventory, ERP dashboards and an automated task-scheduling engine.",
+          "Implemented role-based access, single sign-on and module-level permissions across the integrated applications.",
+          "Improved performance on large Google Sheets datasets with batch processing, caching, deferred loading and fewer server calls.",
+          "Automated approvals, scheduled jobs, notifications and PDF/Excel/CSV reports; migrated and reconciled multiple months of attendance data.",
+          "Work directly with clients on requirements, testing and production support."
+        ]
       },
       {
         "id": "full-stack-java-course",
@@ -167,7 +189,7 @@
         "title": "Performance & Testing",
         "description": "Load testing, concurrency benchmarking, and end-to-end quality assurance pipelines.",
         "skills": [
-          "K6 Load Testing",
+          "Load & Concurrency Testing",
           "Query & Index Optimization",
           "Connection Pooling",
           "Client-side Pagination",
@@ -246,8 +268,8 @@
   },
   "projects": {
     "station": "05 — PROJECTS",
-    "heading": "ENGINEERING PROJECTS",
-    "intro": "Check out some of my core engineering projects. They reflect my experience and dedication to development, built with high focus on resilience and user value.",
+    "heading": "SELECTED WORK",
+    "intro": "Production systems I designed and built end to end: a payment ledger, a multi-tenant SaaS and an AI travel planner, with real screenshots and measured results.",
     "detailsBadge": "DETAILS",
     "projectDetail": "PROJECT DETAIL",
     "purposeProblem": "PURPOSE & PROBLEM SOLVED",
@@ -256,103 +278,7 @@
     "metricsLabel": "PERFORMANCE METRICS",
     "liveDemo": "LIVE DEMO",
     "viewCode": "VIEW CODE",
-    "close": "CLOSE",
-    "items": [
-      {
-        "id": "hydrapay",
-        "title": "HydraPay — Financial Settlement & Double-Entry Ledger Engine",
-        "shortTitle": "HydraPay",
-        "description": "Fault-tolerant financial settlement engine with strict double-entry bookkeeping, 2-tier distributed idempotency, and a Transactional Outbox + Kafka pipeline — load-tested to 10,482 TPS at 13.4 ms P99 latency.",
-        "purpose": "Provide a zero-data-loss, high-concurrency financial ledger and settlement pipeline capable of safely handling thousands of simultaneous payments without double debits or race conditions.",
-        "problemSolved": "Eliminates race conditions, duplicate transactions during network timeouts, database deadlocks under high transfer loads, and out-of-order event publishing in distributed payment microservices.",
-        "architecture": "Spring Boot service layer with transactional boundaries, HikariCP connection pooling, PostgreSQL 16 schema with check constraints, Redis cache for millisecond lock checks, and Apache Kafka for asynchronous downstream settlement.",
-        "keyFeatures": [
-          "Strict double-entry bookkeeping ensuring debits equal credits on every transaction",
-          "2-tier distributed idempotency layer (Redis SETNX + PostgreSQL unique constraints)",
-          "Transactional Outbox pattern with Debezium/Kafka integration for zero-loss message publishing",
-          "Deterministic pessimistic locking (SELECT FOR UPDATE) ordered by account ID to prevent deadlocks",
-          "Automated K6 distributed load testing suite benchmarking real-world concurrency"
-        ],
-        "metrics": [
-          {
-            "label": "Throughput",
-            "value": "10,482 TPS"
-          },
-          {
-            "label": "P99 Latency",
-            "value": "13.4 ms"
-          },
-          {
-            "label": "Double Debits",
-            "value": "0 Failures"
-          },
-          {
-            "label": "DB Deadlocks",
-            "value": "0 Deadlocks"
-          }
-        ]
-      },
-      {
-        "id": "ai-chatbot",
-        "title": "AI Chatbot",
-        "shortTitle": "AI Chatbot",
-        "description": "A full-stack application featuring text and voice input, using REST APIs for smooth communication with OpenAI.",
-        "purpose": "Offer a multimodal interactive AI assistant with natural language understanding and voice interaction capabilities.",
-        "problemSolved": "Enables hands-free voice search and seamless conversation streaming with low response latency.",
-        "architecture": "React.js frontend communicating via REST endpoints to a Spring Boot service layer, backed by Supabase and OpenAI API.",
-        "keyFeatures": [
-          "Voice and text dual-mode input and response streaming",
-          "Spring Boot backend gateway with rate limiting and secure API proxying",
-          "Supabase database integration for conversation logging and history persistence",
-          "Modern React UI with real-time audio wave feedback"
-        ]
-      },
-      {
-        "id": "ai-travel-planner",
-        "title": "AI-Powered Travel Planner",
-        "shortTitle": "TripMind AI",
-        "description": "An intelligent travel planning web application that generates personalized trip recommendations based on budget, duration, and user preferences. Includes smart constraint validation, cost estimation, and dynamic destination filtering.",
-        "purpose": "Help travelers generate end-to-end customized itineraries with realistic cost breakdowns and activity scheduling.",
-        "problemSolved": "Solves the cognitive overload of vacation planning by automating budget calculations, travel schedules, and lodging recommendations according to user constraints.",
-        "architecture": "Java & Spring Boot backend logic managing destination catalogs, Supabase for trip storage, and responsive client frontend.",
-        "keyFeatures": [
-          "Constraint-aware itinerary generation tailored to exact budgets",
-          "Dynamic destination filtering with geographical clustering",
-          "Interactive cost breakdown and timeline visualization",
-          "Responsive user interface built with clean mobile-first ergonomics"
-        ]
-      },
-      {
-        "id": "weather-web",
-        "title": "Weather Web Application",
-        "shortTitle": "Weather Web",
-        "description": "A web app that provides real-time weather data, featuring asynchronous data fetching and error handling.",
-        "purpose": "Deliver live weather forecasts, temperature trends, humidity metrics, and atmospheric conditions globally.",
-        "problemSolved": "Provides fast, lightweight weather lookup without bulky page loads, featuring resilient error handling for bad inputs or network failures.",
-        "architecture": "Lightweight Vanilla JavaScript application with asynchronous API integration with OpenWeather.",
-        "keyFeatures": [
-          "Live city-based search with real-time temperature and condition reports",
-          "Asynchronous fetch with promise-based network recovery",
-          "Visual indicators representing temperature, wind speed, and humidity",
-          "Fast response time with client-side caching"
-        ]
-      },
-      {
-        "id": "garden-view-resort",
-        "title": "Garden View Resort Website",
-        "shortTitle": "Garden View Resort",
-        "description": "A responsive and visually appealing resort website showcasing amenities, services, and booking details. Designed with modern UI principles and smooth navigation for an engaging user experience.",
-        "purpose": "Provide an attractive hospitality portal for guests to explore resort suites, banquet amenities, and submit booking requests.",
-        "problemSolved": "Enhances customer conversion and booking inquiry workflows for hospitality businesses with a high-fidelity visual experience.",
-        "architecture": "React frontend integrated with Spring Boot services and Supabase database for inquiry management.",
-        "keyFeatures": [
-          "Interactive room catalog with gallery views and amenity lists",
-          "Booking inquiry submission with validation and backend notification",
-          "Dynamic pricing display and seasonal discount highlights",
-          "Fully responsive across smartphones, tablets, and desktops"
-        ]
-      }
-    ]
+    "close": "CLOSE"
   },
   "contact": {
     "station": "06 — CONTACT",

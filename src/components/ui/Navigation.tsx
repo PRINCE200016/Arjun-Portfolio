@@ -129,7 +129,7 @@ export default function Navigation({ activeSection, onNavigate, visible }: Navig
 
       {/* Right Vertical Dot Nav */}
       <motion.ul
-        className="fixed right-6 sm:right-8 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-4 pointer-events-auto"
+        className="fixed right-6 sm:right-8 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-4 pointer-events-auto"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, delay: 0.4 }}

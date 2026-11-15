@@ -1,3 +1,5 @@
+import { galleryProjects } from "./galleryProjects";
+
 export interface Metric {
   label: string;
   value: string;
@@ -10,7 +12,7 @@ export interface ProjectItem {
   description: string;
   image: string;
   tech: string[];
-  github: string;
+  github?: string;
   liveDemo?: string;
   aiHint?: string;
   featured?: boolean;
@@ -215,7 +217,8 @@ export const skillCategories: SkillCategory[] = [
     description: "Load testing, concurrency benchmarking, and end-to-end quality assurance pipelines.",
     iconName: "Gauge",
     skills: [
-      "K6 Load Testing",
+      "Load & Concurrency Testing",
+      "Testcontainers Integration Tests",
       "Query & Index Optimization",
       "Connection Pooling",
       "Client-side Pagination",
@@ -272,129 +275,33 @@ export const featuredSkills = [
   { name: "Problem Solving", icon: "Bug" },
 ];
 
-export const projectsData: ProjectItem[] = [
-  {
-    id: "hydrapay",
-    title: "HydraPay — High-Throughput Financial Settlement & Double-Entry Ledger Engine",
-    shortTitle: "HydraPay",
-    description: "Fault-tolerant financial settlement engine with strict double-entry bookkeeping, 2-tier distributed idempotency, and a Transactional Outbox + Kafka pipeline — load-tested to 10,482 TPS at 13.4 ms P99 latency.",
-    image: "/images/hydrapay.png",
-    tech: ["Java 21", "Spring Boot", "PostgreSQL 16", "Redis", "Apache Kafka", "HikariCP", "K6"],
-    github: "https://github.com/PRINCE200016/HydraPay.git",
-    aiHint: "financial ledger architecture",
-    featured: true,
-    role: "Lead Architect & Backend Engineer",
-    purpose: "Provide a zero-data-loss, high-concurrency financial ledger and settlement pipeline capable of safely handling thousands of simultaneous payments without double debits or race conditions.",
-    problemSolved: "Eliminates race conditions, duplicate transactions during network timeouts, database deadlocks under high transfer loads, and out-of-order event publishing in distributed payment microservices.",
-    keyFeatures: [
-      "Strict double-entry bookkeeping ensuring debits equal credits on every transaction",
-      "2-tier distributed idempotency layer (Redis SETNX + PostgreSQL unique constraints)",
-      "Transactional Outbox pattern with Debezium/Kafka integration for zero-loss message publishing",
-      "Deterministic pessimistic locking (SELECT FOR UPDATE) ordered by account ID to prevent deadlocks",
-      "Automated K6 distributed load testing suite benchmarking real-world concurrency"
-    ],
-    architecture: "Spring Boot service layer with transactional boundaries, HikariCP connection pooling, PostgreSQL 16 schema with check constraints, Redis cache for millisecond lock checks, and Apache Kafka for asynchronous downstream settlement.",
-    metrics: [
-      { label: "Throughput", value: "10,482 TPS" },
-      { label: "P99 Latency", value: "13.4 ms" },
-      { label: "Double Debits", value: "0 Failures" },
-      { label: "DB Deadlocks", value: "0 Deadlocks" },
-    ],
-    details: [
-      "Engineered a fault-tolerant financial settlement engine using ACID transactions, strict double-entry bookkeeping, and deterministic SELECT FOR UPDATE account locking, preventing balance inconsistencies and database deadlocks under concurrent transfers.",
-      "Implemented 2-tier distributed idempotency with Redis SETNX fast-locking and PostgreSQL unique constraints, protecting against duplicate client retries and double-debit scenarios during network failures and cache outages.",
-      "Built a Transactional Outbox + Kafka event pipeline for reliable asynchronous settlement events; optimized PostgreSQL indexing and connection pooling and validated the architecture with simulated load tests reaching 10,482 TPS, 13.4 ms P99 latency, 0 double-debit failures, and 0 database deadlocks."
-    ]
-  },
-  {
-    id: "ai-chatbot",
-    title: "AI Chatbot",
-    shortTitle: "AI Chatbot",
-    description: "A full-stack application featuring text and voice input, using REST APIs for smooth communication with OpenAI.",
-    image: "/images/AI-chatbot.png",
-    tech: ["Spring Boot", "Supabase", "Database", "React.js", "OpenAI API"],
-    github: "https://github.com/PRINCE200016/chatbot-avis.git",
-    liveDemo: "https://huggingface.co/spaces/Arjunrajawat/Jarvis",
-    aiHint: "AI robot",
-    role: "Full Stack Developer",
-    purpose: "Offer a multimodal interactive AI assistant with natural language understanding and voice interaction capabilities.",
-    problemSolved: "Enables hands-free voice search and seamless conversation streaming with low response latency.",
-    keyFeatures: [
-      "Voice and text dual-mode input and response streaming",
-      "Spring Boot backend gateway with rate limiting and secure API proxying",
-      "Supabase database integration for conversation logging and history persistence",
-      "Modern React UI with real-time audio wave feedback"
-    ],
-    architecture: "React.js frontend communicating via REST endpoints to a Spring Boot service layer, backed by Supabase and OpenAI API."
-  },
-  {
-    id: "ai-travel-planner",
-    title: "AI-Powered Travel Planner",
-    shortTitle: "TripMind AI",
-    description: "An intelligent travel planning web application that generates personalized trip recommendations based on budget, duration, and user preferences. Includes smart constraint validation, cost estimation, and dynamic destination filtering for accurate results.",
-    image: "/images/AI-travel-Planner.png",
-    tech: ["Java", "Spring Boot", "Supabase", "Database", "REST APIs", "JavaScript", "HTML", "CSS"],
-    github: "https://github.com/PRINCE200016/travelai.git",
-    liveDemo: "https://tripmind-ai.vercel.app",
-    aiHint: "travel planning AI",
-    role: "Full Stack Developer",
-    purpose: "Help travelers generate end-to-end customized itineraries with realistic cost breakdowns and activity scheduling.",
-    problemSolved: "Solves the cognitive overload of vacation planning by automating budget calculations, travel schedules, and lodging recommendations according to user constraints.",
-    keyFeatures: [
-      "Constraint-aware itinerary generation tailored to exact budgets",
-      "Dynamic destination filtering with geographical clustering",
-      "Interactive cost breakdown and timeline visualization",
-      "Responsive user interface built with clean mobile-first ergonomics"
-    ],
-    architecture: "Java & Spring Boot backend logic managing destination catalogs, Supabase for trip storage, and responsive client frontend."
-  },
-  {
-    id: "weather-web",
-    title: "Weather Web Application",
-    shortTitle: "Weather Web",
-    description: "A web app that provides real-time weather data, featuring asynchronous data fetching and error handling.",
-    image: "/images/Weather web.png",
-    tech: ["JavaScript", "OpenWeather API"],
-    github: "https://github.com/PRINCE200016/Weather-web.git",
-    liveDemo: "https://weather-web-theta-mocha.vercel.app/",
-    aiHint: "weather forecast",
-    role: "Frontend Developer",
-    purpose: "Deliver live weather forecasts, temperature trends, humidity metrics, and atmospheric conditions globally.",
-    problemSolved: "Provides fast, lightweight weather lookup without bulky page loads, featuring resilient error handling for bad inputs or network failures.",
-    keyFeatures: [
-      "Live city-based search with real-time temperature and condition reports",
-      "Asynchronous fetch with promise-based network recovery",
-      "Visual indicators representing temperature, wind speed, and humidity",
-      "Fast response time with client-side caching"
-    ],
-    architecture: "Lightweight Vanilla JavaScript application with asynchronous API integration with OpenWeather."
-  },
-  {
-    id: "garden-view-resort",
-    title: "Garden View Resort Website",
-    shortTitle: "Garden View Resort",
-    description: "A responsive and visually appealing resort website showcasing amenities, services, and booking details. Designed with modern UI principles and smooth navigation for an engaging user experience.",
-    image: "/images/Garden view Resort.png",
-    tech: ["Java", "React", "Supabase", "Database", "JavaScript", "Spring Boot", "HTML", "CSS", "Bootstrap"],
-    github: "https://github.com/PRINCE200016/Garden-View.git",
-    liveDemo: "https://garden-view-resort.vercel.app",
-    aiHint: "resort website",
-    role: "Full Stack Developer",
-    purpose: "Provide an attractive hospitality portal for guests to explore resort suites, banquet amenities, and submit booking requests.",
-    problemSolved: "Enhances customer conversion and booking inquiry workflows for hospitality businesses with a high-fidelity visual experience.",
-    keyFeatures: [
-      "Interactive room catalog with gallery views and amenity lists",
-      "Booking inquiry submission with validation and backend notification",
-      "Dynamic pricing display and seasonal discount highlights",
-      "Fully responsive across smartphones, tablets, and desktops"
-    ],
-    architecture: "React frontend integrated with Spring Boot services and Supabase database for inquiry management."
-  }
-];
+// Derived from galleryProjects (single source of truth for project facts)
+export const projectsData: ProjectItem[] = galleryProjects.map((p) => ({
+  id: p.id,
+  title: `${p.title} — ${p.tagline}`,
+  shortTitle: p.shortTitle,
+  description: p.description,
+  image: p.image,
+  tech: p.tags.map((t) => t.label),
+  github: p.githubUrl,
+  liveDemo: p.liveUrl,
+  featured: p.featured,
+  role: p.role ?? 'Developer',
+  purpose: p.purpose ?? '',
+  problemSolved: p.problemSolved ?? '',
+  keyFeatures: p.keyFeatures ?? [],
+  architecture: p.architecture ?? '',
+  metrics: p.metrics,
+  details: p.details,
+}));
+
+export const getProject = (id: string): ProjectItem | undefined =>
+  projectsData.find((p) => p.id === id);
 
 export const suggestedQuestions = [
   "What does Arjun do at D-Table Analytics?",
   "Tell me about HydraPay",
+  "What is SYNO?",
   "What are Arjun's top skills?",
   "Show me his projects",
   "What is his educational background?",
@@ -412,6 +319,7 @@ Arjun is a 26-year-old software developer based in Bhopal, Madhya Pradesh, India
 - Current Position: Apps Script Developer at D-Table Analytics, Bhopal (July 2026 – Present)
 - Core Specialization: Enterprise business applications, Google Apps Script, Java Full Stack, Spring Boot, high-throughput distributed systems, databases & APIs.
 - Contact: Email: ${personalInfo.email} | Phone: ${personalInfo.phone} | LinkedIn: ${personalInfo.linkedin} | GitHub: ${personalInfo.github}
+- Resume (PDF): https://arjunrajawat-portfolio.vercel.app/resume/Arjun_Rajawat_Resume.pdf (also viewable from the "Download Resume" button on the portfolio)
 
 ## My Journey (Career & Academics)
 1. Apps Script Developer at D-Table Analytics, Bhopal (July 2026 – Present) [Work Experience]
@@ -435,39 +343,46 @@ Arjun is a 26-year-old software developer based in Bhopal, Madhya Pradesh, India
   - Production debugging, client communication, and requirement analysis.
 
 ## Key Projects
-1. HydraPay — High-Throughput Financial Settlement & Double-Entry Ledger Engine
-   - Role: Lead Architect & Backend Engineer
-   - Tech: Java 21, Spring Boot, PostgreSQL 16, Redis, Apache Kafka, HikariCP, K6
-   - Metrics: 10,482 TPS, 13.4 ms P99 latency, 0 double-debit failures, 0 database deadlocks under high concurrency.
-   - Purpose & Problem: Prevents balance inconsistencies, double-debits, and database deadlocks in concurrent money transfers.
-   - Architecture: ACID transactions, strict double-entry ledger, deterministic SELECT FOR UPDATE account locking, 2-tier distributed idempotency (Redis SETNX + PostgreSQL unique constraints), and Transactional Outbox pattern with Kafka.
-   - GitHub: https://github.com/PRINCE200016/HydraPay.git
+1. HydraPay — Idempotent Payment Ledger & Settlement Engine (featured)
+   - Role: Backend Engineer, designed and built end to end
+   - Tech: Java 21, Spring Boot 3.5, PostgreSQL 16, Redis 7, Apache Kafka 3.7, Docker, Testcontainers
+   - Measured: 444 req/s at 97 ms P99 (p50 11 ms) on a 15 W laptop CPU with the whole stack in one 4 GB Docker VM; 0 errors, 0 double debits, 0 deadlocks; 50 automated tests.
+   - How: idempotency key claimed in the same DB transaction as the money movement, SHA-256 payload fingerprint rejects tampered retries, PostgreSQL triggers enforce zero-sum entries and append-only history, accounts locked in a fixed order (no deadlocks), transactional outbox relayed to Kafka (keeps working when Kafka or Redis is down).
+   - GitHub: https://github.com/PRINCE200016/HydraPay
 
-2. AI Chatbot
-   - Tech: Spring Boot, Supabase, React.js, OpenAI API
-   - Features: Multimodal text and voice input with real-time response streaming.
-   - GitHub: https://github.com/PRINCE200016/chatbot-avis.git | Live: https://huggingface.co/spaces/Arjunrajawat/Jarvis
+2. SYNO — Multi-Tenant Gym Management SaaS with an AI Fitness Coach
+   - Role: Full Stack Developer & Product Owner (product design, backend, web, Android app, AI, deployment)
+   - Tech: Java 21, Spring Boot, PostgreSQL, Flyway, React + TypeScript, Vite, Capacitor (Android), Google Gemini, Firebase Cloud Messaging, GitHub Actions, Docker, Vercel, Render
+   - Features: memberships, renewals, payments and receipts, QR and location-aware attendance, classes with waitlist, staff, expenses and profit across branches; member app with three-tap workout logging, muscle-balance insights, levels and streaks; AI coach "Pulsy" for chat and weekly/monthly reports; Hindi and English.
+   - Numbers: 4 user roles, 2 languages, web + Android, 1,100+ automated tests (800+ backend, 370+ frontend) in CI.
+   - Status: deployed on web and Android and being offered to gyms. It is a commercial product, so the source code is private. Do not share implementation internals.
+   - Product site: https://pulseport-9wiq.vercel.app | App (login required): https://pulseport-rho.vercel.app/
 
-3. AI-Powered Travel Planner (TripMind AI)
-   - Tech: Java, Spring Boot, Supabase, React, REST APIs
-   - Features: Personalized trip itineraries with budget constraint validation and cost estimation.
-   - GitHub: https://github.com/PRINCE200016/travelai.git | Live: https://tripmind-ai.vercel.app
+3. TripMind AI — Budget-First AI Travel Planner
+   - Tech: Java 17, Spring Boot 3.2, Google Gemini (model fallback chain), PostgreSQL on Supabase, vanilla JavaScript, Docker, Open-Meteo, Wikipedia, OpenStreetMap
+   - Features: Gemini suggests famous places and hidden gems across India; every suggestion is verified on open map data; a rule-based planner costs each trip door to door and only recommends trips within budget, with one-click fixes when nothing fits.
+   - Numbers: AI search about 11–20 s; typically 7–8 of 8 places verified; 49 automated tests.
+   - GitHub: https://github.com/PRINCE200016/travelai | Live: https://tripmind-ai.vercel.app
 
-4. Weather Web Application
-   - Tech: JavaScript, OpenWeather API
-   - Features: Asynchronous weather forecasting and real-time updates.
-   - GitHub: https://github.com/PRINCE200016/Weather-web.git | Live: https://weather-web-theta-mocha.vercel.app/
+4. Jarvis — Voice-Enabled AI Assistant
+   - Tech: Spring Boot, React, OpenAI API, Supabase
+   - Features: voice and text input, user sign-in, saved conversations, server-side API key via a Spring Boot gateway.
+   - GitHub: https://github.com/PRINCE200016/chatbot-avis | Live: https://huggingface.co/spaces/Arjunrajawat/Jarvis
 
-5. Garden View Resort Website
-   - Tech: Java, React, Spring Boot, Supabase, Bootstrap
-   - Features: Resort showcase and suite booking inquiry management.
-   - GitHub: https://github.com/PRINCE200016/Garden-View.git | Live: https://garden-view-resort.vercel.app
+5. Resort Booking & Lead-Capture Website (client: Garden View Resort)
+   - Tech: React, Spring Boot, Supabase, Bootstrap
+   - Features: rooms, restaurant, amenities and gallery; availability check form; click-to-call and WhatsApp enquiries.
+   - GitHub: https://github.com/PRINCE200016/Garden-View | Live: https://garden-view-resort.vercel.app
+
+6. SkyCast — Real-Time Weather Dashboard
+   - Tech: JavaScript, OpenWeather API, HTML5, CSS3
+   - GitHub: https://github.com/PRINCE200016/Weather-web | Live: https://weather-web-theta-mocha.vercel.app/
 
 ## Skills Overview
 - Java & Backend Engineering (Core Stack): Java 21, Spring Boot, Spring MVC, Hibernate / JPA, REST API Design, ACID Transactions, Idempotency, Double-Entry Ledger Design, Transactional Outbox Pattern, Event-Driven Architecture, RBAC, SSO & Session Management.
 - Google Apps Script & Enterprise Dev: Google Apps Script, Google Sheets API, Apps Script Web Apps, Triggers & Scheduled Tasks, HTML Service, ERP / MIS Dashboards, Workflow & Approval Automation, HRMS / O2D / FMS / IMS Systems, Batch Processing, Data Migration & Reconciliation.
 - Databases & Messaging: PostgreSQL 16, MySQL, Redis, Apache Kafka, HikariCP Connection Pooling, Google Sheets as Database, Query & Index Optimization, Data Validation & Integrity.
-- Performance & Testing: K6 Load Testing, Connection Pooling, Client-side Pagination, Caching Strategies, End-to-End Testing & Debugging, Postman API Testing, Production Debugging.
+- Performance & Testing: Load & Concurrency Testing, Testcontainers, Connection Pooling, Client-side Pagination, Caching Strategies, End-to-End Testing & Debugging, Postman API Testing, Production Debugging.
 - Frontend & Reporting: React.js, JavaScript (ES2022+), HTML5 & CSS3, Responsive UI Design, Dynamic Dashboards, KPI Cards & Data Tables, Skeleton Loaders, PDF / Excel / CSV Report Generation.
 - Professional & Soft Skills: Requirement Analysis, Client Communication, Production Support, Problem Solving, Data Structures & Algorithms, Git & GitHub, Code Review & Maintainability, Agile / Iterative Delivery.
 

@@ -9,6 +9,8 @@ const __dirname = path.dirname(__filename);
   console.log('Launching browser...');
   const browser = await puppeteer.launch({ 
     headless: 'new',
+    // Set PUPPETEER_EXECUTABLE_PATH to use an installed Chrome/Edge if the bundled one fails.
+    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
     args: ['--no-sandbox', '--disable-setuid-sandbox'] 
   });
   

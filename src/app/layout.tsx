@@ -5,10 +5,10 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Arjun Rajawat | Java Full Stack Developer',
-  description: 'Personal portfolio of Arjun Rajawat, a Java Full Stack Developer.',
+  description: 'Arjun Rajawat, Java Full Stack Developer in Bhopal. Projects: HydraPay (payment ledger, 444 req/s, zero double debits), SYNO (multi-tenant gym SaaS with an Android app) and TripMind AI (budget-first AI travel planner).',
   openGraph: {
     title: 'Arjun Rajawat | Java Full Stack Developer',
-    description: 'Personal portfolio of Arjun Rajawat, a Java Full Stack Developer.',
+    description: 'Arjun Rajawat, Java Full Stack Developer in Bhopal. Projects: HydraPay (payment ledger, 444 req/s, zero double debits), SYNO (multi-tenant gym SaaS with an Android app) and TripMind AI (budget-first AI travel planner).',
     url: 'https://arjunrajawat-portfolio.vercel.app',
     siteName: 'Arjun Rajawat Portfolio',
     images: [
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Arjun Rajawat | Java Full Stack Developer',
-    description: 'Personal portfolio of Arjun Rajawat, a Java Full Stack Developer.',
+    description: 'Arjun Rajawat, Java Full Stack Developer in Bhopal. Projects: HydraPay (payment ledger, 444 req/s, zero double debits), SYNO (multi-tenant gym SaaS with an Android app) and TripMind AI (budget-first AI travel planner).',
     images: ['https://arjunrajawat-portfolio.vercel.app/images/og-image.png'],
   },
 };

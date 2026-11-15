@@ -15,7 +15,7 @@
 ---
 
 ## 🧾 Professional Summary
-Arjun Rajawat is a 26-year-old Apps Script Developer and Java Full Stack Engineer based in Bhopal, MP. He specializes in enterprise workflow automation, high-performance distributed architectures (like HydraPay at 10,482 TPS), Spring Boot, and Google Apps Script enterprise systems.
+Arjun Rajawat is a 26-year-old Apps Script Developer and Java Full Stack Engineer based in Bhopal, MP. He specializes in enterprise workflow automation, high-performance distributed architectures (like HydraPay, a payment ledger measured at 444 req/s with zero double debits, and SYNO, a multi-tenant gym SaaS), Spring Boot, and Google Apps Script enterprise systems.
 
 ---
 
@@ -38,41 +38,50 @@ Arjun Rajawat is a 26-year-old Apps Script Developer and Java Full Stack Enginee
 ---
 
 ## 🚀 Projects
-1. **HydraPay — High-Throughput Financial Settlement & Double-Entry Ledger Engine**
-   - **Role**: Lead Architect & Backend Engineer
-   - **Tech Stack**: Java 21, Spring Boot, PostgreSQL 16, Redis, Apache Kafka, HikariCP, K6
-   - **Metrics**: 10,482 TPS at 13.4 ms P99 latency, 0 double-debit failures, 0 database deadlocks
-   - **Architecture**: Strict double-entry bookkeeping (Debits = Credits), ACID transactions, deterministic `SELECT FOR UPDATE` account locking, 2-tier distributed idempotency (Redis `SETNX` fast-locking + PostgreSQL unique constraints), and Transactional Outbox pattern with Kafka for asynchronous settlement events.
-   - **GitHub**: https://github.com/PRINCE200016/HydraPay.git
+1. HydraPay — Idempotent Payment Ledger & Settlement Engine (featured)
+   - Role: Backend Engineer, designed and built end to end
+   - Tech: Java 21, Spring Boot 3.5, PostgreSQL 16, Redis 7, Apache Kafka 3.7, Docker, Testcontainers
+   - Measured: 444 req/s at 97 ms P99 (p50 11 ms) on a 15 W laptop CPU with the whole stack in one 4 GB Docker VM; 0 errors, 0 double debits, 0 deadlocks; 50 automated tests.
+   - How: idempotency key claimed in the same DB transaction as the money movement, SHA-256 payload fingerprint rejects tampered retries, PostgreSQL triggers enforce zero-sum entries and append-only history, accounts locked in a fixed order (no deadlocks), transactional outbox relayed to Kafka (keeps working when Kafka or Redis is down).
+   - GitHub: https://github.com/PRINCE200016/HydraPay
 
-2. **AI Chatbot**
-   - **Tech**: Spring Boot, Supabase, React.js, OpenAI API
-   - **Features**: Multimodal text and voice input with real-time response streaming.
-   - **GitHub**: https://github.com/PRINCE200016/chatbot-avis.git | **Live Demo**: https://huggingface.co/spaces/Arjunrajawat/Jarvis
+2. SYNO — Multi-Tenant Gym Management SaaS with an AI Fitness Coach
+   - Role: Full Stack Developer & Product Owner (product design, backend, web, Android app, AI, deployment)
+   - Tech: Java 21, Spring Boot, PostgreSQL, Flyway, React + TypeScript, Vite, Capacitor (Android), Google Gemini, Firebase Cloud Messaging, GitHub Actions, Docker, Vercel, Render
+   - Features: memberships, renewals, payments and receipts, QR and location-aware attendance, classes with waitlist, staff, expenses and profit across branches; member app with three-tap workout logging, muscle-balance insights, levels and streaks; AI coach "Pulsy" for chat and weekly/monthly reports; Hindi and English.
+   - Numbers: 4 user roles, 2 languages, web + Android, 1,100+ automated tests (800+ backend, 370+ frontend) in CI.
+   - Status: deployed on web and Android and being offered to gyms. It is a commercial product, so the source code is private. Do not share implementation internals.
+   - Product site: https://pulseport-9wiq.vercel.app | App (login required): https://pulseport-rho.vercel.app/
 
-3. **AI-Powered Travel Planner (TripMind AI)**
-   - **Tech**: Java, Spring Boot, Supabase, React.js, REST APIs
-   - **Features**: Personalized trip itineraries with budget constraint validation and cost estimation.
-   - **GitHub**: https://github.com/PRINCE200016/travelai.git | **Live Demo**: https://tripmind-ai.vercel.app
+3. TripMind AI — Budget-First AI Travel Planner
+   - Tech: Java 17, Spring Boot 3.2, Google Gemini (model fallback chain), PostgreSQL on Supabase, vanilla JavaScript, Docker, Open-Meteo, Wikipedia, OpenStreetMap
+   - Features: Gemini suggests famous places and hidden gems across India; every suggestion is verified on open map data; a rule-based planner costs each trip door to door and only recommends trips within budget, with one-click fixes when nothing fits.
+   - Numbers: AI search about 11–20 s; typically 7–8 of 8 places verified; 49 automated tests.
+   - GitHub: https://github.com/PRINCE200016/travelai | Live: https://tripmind-ai.vercel.app
 
-4. **Weather Web Application**
-   - **Tech**: JavaScript, OpenWeather API
-   - **Features**: Asynchronous weather forecasting and real-time updates.
-   - **GitHub**: https://github.com/PRINCE200016/Weather-web.git | **Live Demo**: https://weather-web-theta-mocha.vercel.app/
+4. Jarvis — Voice-Enabled AI Assistant
+   - Tech: Spring Boot, React, OpenAI API, Supabase
+   - Features: voice and text input, user sign-in, saved conversations, server-side API key via a Spring Boot gateway.
+   - GitHub: https://github.com/PRINCE200016/chatbot-avis | Live: https://huggingface.co/spaces/Arjunrajawat/Jarvis
 
-5. **Garden View Resort Website**
-   - **Tech**: Java, React, Spring Boot, Supabase, Bootstrap
-   - **Features**: Modern resort showcase and suite booking inquiry management.
-   - **GitHub**: https://github.com/PRINCE200016/Garden-View.git | **Live Demo**: https://garden-view-resort.vercel.app
+5. Resort Booking & Lead-Capture Website (client: Garden View Resort)
+   - Tech: React, Spring Boot, Supabase, Bootstrap
+   - Features: rooms, restaurant, amenities and gallery; availability check form; click-to-call and WhatsApp enquiries.
+   - GitHub: https://github.com/PRINCE200016/Garden-View | Live: https://garden-view-resort.vercel.app
+
+6. SkyCast — Real-Time Weather Dashboard
+   - Tech: JavaScript, OpenWeather API, HTML5, CSS3
+   - GitHub: https://github.com/PRINCE200016/Weather-web | Live: https://weather-web-theta-mocha.vercel.app/
 
 ---
+
 
 ## 🛠️ Technical Skills
 - **Google Apps Script & Enterprise Development**: Google Apps Script, Google Sheets API, Apps Script Web Apps, Triggers & Scheduled Tasks, HTML Service, ERP/MIS Dashboards, Workflow Automation, Approval Workflows, HRMS / O2D / FMS / IMS systems
 - **Backend & Architecture**: Role-Based Access Control (RBAC), SSO & Session Management, REST APIs, Batch Processing, Caching, Data Migration & Reconciliation, Data Validation & Error Handling, Idempotency, ACID Transactions, Double-Entry Ledger Design, Transactional Outbox Pattern, Event-Driven Architecture
 - **Java & Backend Stack**: Java 21, Spring Boot, Hibernate
 - **Databases & Messaging**: PostgreSQL 16, Redis, Apache Kafka, HikariCP, Google Sheets as Database, MySQL
-- **Performance & Testing**: K6 Load Testing, Query/Index Optimization, Connection Pooling, Client-side Pagination, End-to-End Testing & Debugging, Postman
+- **Performance & Testing**: Load & Concurrency Testing, Testcontainers, Query/Index Optimization, Connection Pooling, Client-side Pagination, End-to-End Testing & Debugging, Postman
 - **Frontend & Reporting**: React.js, JavaScript, Responsive UI, Dynamic Dashboards, KPI Cards, Skeleton Loaders, PDF/Excel/CSV Report Generation
 - **Professional**: Requirement Analysis, Client Communication, Production Support, Problem Solving, Data Structures, Git & GitHub
 

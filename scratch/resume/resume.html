@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Arjun Rajawat — Resume</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 9mm 12mm 8mm;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 9.3pt;
+      line-height: 1.36;
+      color: #1f2328;
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header { text-align: center; }
+    h1 { font-size: 22pt; font-weight: 700; letter-spacing: -0.01em; margin: 0; color: #0d1117; }
+    .title { font-size: 10.5pt; font-weight: 600; color: #0f766e; margin-top: 2px; }
+    .contact { margin-top: 4px; font-size: 8.1pt; color: #444c56; }
+    .contact span { white-space: nowrap; }
+    .contact span + span::before { content: "|"; margin: 0 5px; color: #adb5bd; }
+    .contact a { color: #0f766e; }
+
+    h2 {
+      font-size: 10pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #0d1117; margin: 8px 0 4px; padding-bottom: 2px; border-bottom: 1.2px solid #0f766e;
+    }
+    p { margin: 0; }
+
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .row .left { font-weight: 600; color: #0d1117; }
+    .row .right { font-size: 8.6pt; color: #57606a; white-space: nowrap; }
+    .sub { display: flex; justify-content: space-between; font-style: italic; color: #444c56; font-size: 8.8pt; }
+    .stack { font-weight: 400; color: #57606a; font-size: 8.5pt; }
+    .link { font-size: 8.4pt; color: #0f766e; font-weight: 500; white-space: nowrap; }
+
+    ul { margin: 3px 0 0; padding-left: 14px; }
+    li { margin: 1.5px 0; }
+    li::marker { color: #0f766e; }
+    b { font-weight: 600; color: #0d1117; }
+
+    .entry + .entry { margin-top: 5px; }
+    .skills div { margin: 1.5px 0; display: grid; grid-template-columns: 140px 1fr; }
+    .skills b { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Arjun Rajawat</h1>
+    <div class="title">Java Full Stack Developer</div>
+    <div class="contact">
+      <span>+91 75092 45769</span>
+      <span><a href="mailto:arjunrajawat28@gmail.com">arjunrajawat28@gmail.com</a></span>
+      <span><a href="https://www.linkedin.com/in/arjunrajawat16">linkedin.com/in/arjunrajawat16</a></span>
+      <span><a href="https://github.com/PRINCE200016">github.com/PRINCE200016</a></span>
+      <span><a href="https://arjunrajawat-portfolio.vercel.app">arjunrajawat-portfolio.vercel.app</a></span>
+      <span>Bhopal, India</span>
+    </div>
+  </header>
+
+  <h2>Summary</h2>
+  <p>
+    Java Full Stack Developer building production backends with <b>Java 21, Spring Boot, PostgreSQL, Redis and Kafka</b>.
+    Built a payment ledger measured at <b>444 req/s with zero double debits</b> and a <b>multi-tenant SaaS</b> live on web and Android
+    with <b>1,100+ automated tests</b>; currently shipping business applications at D-Table Analytics.
+  </p>
+
+  <h2>Experience</h2>
+  <div class="entry">
+    <div class="row"><span class="left">D-Table Analytics</span><span class="right">Jul 2026 – Present</span></div>
+    <div class="sub"><span>Apps Script Developer</span><span>Bhopal, India</span></div>
+    <ul>
+      <li>Delivered <b>8 business systems</b> used by client teams (HRMS, attendance, order-to-dispatch, purchase/sales FMS, inventory, ERP dashboards, task scheduling) on <b>Google Apps Script, JavaScript and Sheets APIs</b>.</li>
+      <li>Implemented <b>role-based access, single sign-on</b> and module-level permissions across the integrated applications.</li>
+      <li>Improved performance on large Sheets workloads with <b>batching, caching and deferred loading</b>; automated approvals, scheduled jobs and PDF/Excel/CSV reports.</li>
+      <li>Own features end to end with clients (requirements, build, testing, deployment); migrated and reconciled months of attendance data.</li>
+    </ul>
+  </div>
+
+  <h2>Projects</h2>
+  <div class="entry">
+    <div class="row">
+      <span class="left">HydraPay — Idempotent Payment Ledger &amp; Settlement Engine <span class="stack">| Java 21, Spring Boot, PostgreSQL, Redis, Kafka</span></span>
+      <a class="link" href="https://github.com/PRINCE200016/HydraPay">GitHub</a>
+    </div>
+    <ul>
+      <li><b>Exactly-once payments</b>: idempotency key claimed in the same DB transaction as the transfer; a SHA-256 payload fingerprint rejects tampered retries.</li>
+      <li><b>PostgreSQL triggers</b> reject unbalanced entries and block edits to ledger history; fixed-order account locking prevents deadlocks.</li>
+      <li>Multi-node-safe <b>transactional outbox to Kafka</b> (SKIP LOCKED + leases); payments keep settling during Kafka or Redis outages.</li>
+      <li>Measured <b>444 req/s at 97 ms P99</b> with <b>0 double debits, 0 deadlocks</b>; 50 Testcontainers tests incl. 600 concurrent transfers.</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <span class="left">SYNO — Multi-Tenant Gym Management SaaS <span class="stack">| Spring Boot, React, TypeScript, PostgreSQL, Android, Gemini</span></span>
+      <a class="link" href="https://pulseport-9wiq.vercel.app">Live</a>
+    </div>
+    <ul>
+      <li>Built and shipped <b>end to end as sole developer and product owner</b>: Spring Boot API, React web app, Android app, AI features and CI/CD.</li>
+      <li><b>Multi-tenant</b> with per-gym data isolation and <b>4 roles</b>; memberships, payments, attendance and profit across branches, in Hindi and English.</li>
+      <li><b>Gemini</b> AI coach writes weekly/monthly reports with a rule-based fallback; <b>1,100+ tests</b> run in GitHub Actions on every push.</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <span class="left">TripMind AI — Budget-First AI Travel Planner <span class="stack">| Java 17, Spring Boot, Gemini, PostgreSQL, Docker</span></span>
+      <span><a class="link" href="https://tripmind-ai.vercel.app">Live</a> <span style="color:#adb5bd">·</span> <a class="link" href="https://github.com/PRINCE200016/travelai">GitHub</a></span>
+    </div>
+    <ul>
+      <li>Gemini suggests destinations; a <b>verification pipeline</b> (Wikipedia, GeoNames, OpenStreetMap) drops any place not found on the map.</li>
+      <li>Rule-based planner <b>costs trips door to door</b> (bus, train or flight by fare plus value of time) and shows only trips within budget; 49 tests.</li>
+    </ul>
+  </div>
+
+  <h2>Skills</h2>
+  <div class="skills">
+    <div><b>Languages &amp; Backend</b><span>Java, JavaScript, TypeScript, SQL · Spring Boot, JPA / Hibernate, REST APIs, JWT, Flyway</span></div>
+    <div><b>Data &amp; Distributed</b><span>PostgreSQL, Redis, Apache Kafka · ACID, idempotency, outbox pattern, concurrency control</span></div>
+    <div><b>Frontend &amp; Mobile</b><span>React, HTML5, CSS3, Vite, Capacitor (Android)</span></div>
+    <div><b>Testing &amp; DevOps</b><span>JUnit 5, Mockito, Testcontainers, Playwright, Docker, GitHub Actions, Git</span></div>
+    <div><b>AI &amp; Automation</b><span>Google Gemini API, OpenAI API, Google Apps Script, Google Workspace</span></div>
+  </div>
+
+  <h2>Education &amp; Achievements</h2>
+  <div class="row"><span class="left">B.Sc. Computer Science — Jiwaji University, Gwalior</span><span class="right">2025</span></div>
+  <ul>
+    <li><b>Best Project Award</b> among 80+ trainees, Java Full Stack Development Training, iTrainU Technologies, Indore (2024)</li>
+    <li>JPMorgan Chase — Midas Core Job Simulation (Forage): Spring Boot, Apache Kafka, H2</li>
+  </ul>
+</body>
+</html>

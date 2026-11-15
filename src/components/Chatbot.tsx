@@ -121,11 +121,11 @@ const Chatbot = () => {
             initial={{ opacity: 0, scale: 0.7, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.7, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
             onClick={() => setIsOpen(true)} aria-label="Open AI Assistant"
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full focus:outline-none"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full focus:outline-none"
             style={{ background: 'linear-gradient(135deg, #19C3B1 0%, #0fa898 100%)', border: '1px solid rgba(139,233,223,0.4)', boxShadow: '0 0 30px rgba(25,195,177,0.35)' }}
           >
             <WaveIcon />
-            <span className="text-[11px] tracking-[0.18em] uppercase font-semibold text-[#07090C]" style={{ fontFamily: "'Space Mono', monospace" }}>Ask AI</span>
+            <span className="hidden sm:inline text-[11px] tracking-[0.18em] uppercase font-semibold text-[#07090C]" style={{ fontFamily: "'Space Mono', monospace" }}>Ask AI</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -134,9 +134,10 @@ const Chatbot = () => {
         {isOpen && (
           <motion.div
             key="panel"
+            data-lenis-prevent
             initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-            className="fixed bottom-6 right-6 z-50 flex flex-col w-[92vw] max-w-[420px] h-[620px] max-h-[88vh]"
+            className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col w-[calc(100vw-1.5rem)] sm:w-[92vw] max-w-[420px] h-[620px] max-h-[85vh] sm:max-h-[88vh]"
             style={panelStyle}
           >
             {/* Header */}
@@ -159,7 +160,7 @@ const Chatbot = () => {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 no-scrollbar">
+            <div data-lenis-prevent className="modal-scrollbar flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-4">
               {messages.map((msg) => (
                 <div key={msg.id} className={cn('flex gap-2.5 items-end', msg.isUser ? 'justify-end' : 'justify-start')}>
                   {!msg.isUser && (

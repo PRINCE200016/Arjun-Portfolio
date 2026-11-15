@@ -1,225 +1,374 @@
-// ─── Project Gallery Data ───────────────────────────────────────────
-// Canonical source for the 3D Projects Gallery and Case Study Modals
+// ─── Project Data ───────────────────────────────────────────────────
+// Canonical source for the Projects section and the case-study modal.
+// Facts for HydraPay, SYNO and TripMind come from the README files in
+// docs/project-assets/<project>/ (kept out of public/ so they are not served).
+// Keep numbers in sync with those files.
 
 export interface GalleryTag {
   label: string;
   color: string;
 }
 
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  /** 'mobile' images are shown in a phone-shaped frame */
+  device?: 'desktop' | 'mobile';
+}
+
 export interface GalleryProject {
   id: string;
   title: string;
   shortTitle: string;
+  /** One-line positioning shown under the title, e.g. "Payment Ledger & Settlement Engine" */
+  tagline: string;
+  /** Short domain label, e.g. "FinTech · Backend" */
+  category: string;
+  /** Shown as a status chip, e.g. "Live", "Open Source", "In market" */
+  status?: string;
+  year?: string;
+  featured?: boolean;
   description: string;
   longDescription: string;
   image: string;
+  gallery?: GalleryImage[];
   tags: GalleryTag[];
   role?: string;
+  client?: string;
   purpose?: string;
   problemSolved?: string;
   architecture?: string;
   liveUrl?: string;
+  /** Label for the live link button (defaults to "Live") */
+  liveLabel?: string;
+  /** Extra link, e.g. the product app next to a showcase site */
+  appUrl?: string;
+  appLabel?: string;
   githubUrl?: string;
+  /** Shown instead of a code link when the repository is private */
+  privateNote?: string;
   metrics?: { label: string; value: string }[];
   keyFeatures?: string[];
   details?: string[];
 }
 
+const HP = '/images/projects/hydrapay';
+const SY = '/images/projects/syno';
+const TM = '/images/projects/tripmind-ai';
+
 export const galleryProjects: GalleryProject[] = [
+  // ── 1. HydraPay ──────────────────────────────────────────────────
   {
     id: 'hydrapay',
-    title: 'HydraPay — High-Throughput Financial Settlement & Double-Entry Ledger Engine',
+    title: 'HydraPay',
     shortTitle: 'HydraPay',
-    role: 'Lead Architect & Backend Engineer',
-    purpose: 'Provide a zero-data-loss, high-concurrency financial ledger and settlement pipeline capable of safely handling thousands of simultaneous payments without double debits or race conditions.',
-    problemSolved: 'Eliminates race conditions, duplicate transactions during network timeouts, database deadlocks under high transfer loads, and out-of-order event publishing in distributed payment microservices.',
-    description: 'Fault-tolerant financial settlement engine with strict double-entry bookkeeping, 2-tier distributed idempotency, and a Transactional Outbox + Kafka pipeline — load-tested to 10,482 TPS at 13.4 ms P99 latency.',
-    longDescription: 'HydraPay is a production-grade financial settlement engine engineered for zero data loss and extreme concurrency. It implements strict double-entry bookkeeping, 2-tier distributed idempotency (Redis SETNX + PostgreSQL unique constraints), deterministic pessimistic locking to prevent deadlocks, and a Transactional Outbox + Kafka pipeline for reliable async event publishing. Load-tested to 10,482 TPS at 13.4 ms P99 latency with 0 double-debit failures.',
-    architecture: 'Spring Boot 3 service layer with strict transactional boundaries, HikariCP connection pooling, PostgreSQL 16 schema with check constraints and ACID guarantees, Redis cache for millisecond lock checks, and Apache Kafka for asynchronous downstream settlement events.',
-    image: '/images/hydrapay.png',
+    tagline: 'Idempotent Payment Ledger & Settlement Engine',
+    category: 'FinTech · Distributed Backend',
+    status: 'Open Source',
+    year: '2026',
+    featured: true,
+    role: 'Backend Engineer: designed and built it end to end',
+    purpose:
+      'Move money between accounts exactly once, even when clients retry, services crash, or Kafka and Redis go down, with a ledger that always balances to zero.',
+    problemSolved:
+      'Payment systems fail in subtle ways: a timed-out request is retried and the customer is charged twice, concurrent transfers deadlock or overdraw an account, and events are lost between the database and the message broker. HydraPay makes each of these impossible by design and proves it with live correctness scenarios and 50 automated tests against real PostgreSQL and Redis.',
+    description:
+      'Double-entry ledger and settlement engine in Java 21 and Spring Boot with exactly-once payments, database-enforced ledger rules, and a transactional outbox to Kafka. Measured at 444 req/s with 97 ms P99, and zero double debits.',
+    longDescription:
+      'HydraPay is a payment ledger that guarantees money moves exactly once. The idempotency key is claimed in the same database transaction as the money movement, and a SHA-256 payload fingerprint rejects tampered retries. PostgreSQL triggers refuse any transaction whose entries do not sum to zero and block edits to ledger history. Accounts are locked in a fixed order, so concurrent transfers never deadlock. Settlement events go through a transactional outbox to Kafka; payments keep settling when Kafka or Redis is down and events drain automatically on recovery. An operations console shows live throughput, latency, reconciliation and the outbox.',
+    architecture:
+      'Spring Boot 3.5 (Java 21) REST API → PostgreSQL 16 as the source of truth for balances, entries and idempotency, with triggers enforcing zero-sum entries and append-only history. Redis 7 as a fast idempotency front cache (safe to lose). Transactional outbox relayed to Apache Kafka 3.7 (KRaft), multi-node safe with FOR UPDATE SKIP LOCKED and leases. Docker Compose + nginx; Testcontainers integration tests; OpenAPI docs.',
+    image: `${HP}/02-overview-dashboard.png`,
+    gallery: [
+      { src: `${HP}/02-overview-dashboard.png`, alt: 'HydraPay live operations dashboard with throughput chart, latency and settlement metrics' },
+      { src: `${HP}/10-live-demo-scenarios.png`, alt: 'Four live correctness scenarios all passing' },
+      { src: `${HP}/06-transfer-idempotent-replay.png`, alt: 'Retried payment replayed safely; money moved only once' },
+      { src: `${HP}/07-transfer-tampering-rejected.png`, alt: 'Tampered retry rejected with IDEMPOTENCY_KEY_REUSED' },
+      { src: `${HP}/08-transaction-double-entry-legs.png`, alt: 'Double-entry transaction legs netting to zero' },
+      { src: `${HP}/09-ledger-reconciliation.png`, alt: 'Ledger reconciliation passed with zero discrepancies' },
+      { src: `${HP}/04-account-statement.png`, alt: 'Account statement showing debit and credit entries with running balance' },
+      { src: `${HP}/11-event-outbox-kafka.png`, alt: 'Transactional outbox events published to Kafka' },
+      { src: `${HP}/13-api-docs-swagger.png`, alt: 'HydraPay REST API documentation in Swagger UI' },
+      { src: `${HP}/12-overview-dark-mode.png`, alt: 'HydraPay dashboard in dark mode' },
+      { src: `${HP}/14-mobile-view.png`, alt: 'HydraPay dashboard on mobile', device: 'mobile' },
+    ],
+    tags: [
+      { label: 'Java 21', color: '#F8981D' },
+      { label: 'Spring Boot 3.5', color: '#68BD45' },
+      { label: 'PostgreSQL 16', color: '#5B8FC9' },
+      { label: 'Redis 7', color: '#E5534B' },
+      { label: 'Apache Kafka', color: '#D8D0C5' },
+      { label: 'Testcontainers', color: '#19C3B1' },
+      { label: 'Docker', color: '#2496ED' },
+    ],
+    githubUrl: 'https://github.com/PRINCE200016/HydraPay',
+    metrics: [
+      { label: 'Throughput', value: '444 req/s' },
+      { label: 'P99 latency', value: '97 ms' },
+      { label: 'Double debits', value: '0' },
+      { label: 'Automated tests', value: '50' },
+    ],
+    keyFeatures: [
+      'Exactly-once payments: idempotency key claimed in the same DB transaction as the money movement',
+      'SHA-256 payload fingerprint rejects tampered retries (422 IDEMPOTENCY_KEY_REUSED)',
+      'PostgreSQL triggers enforce zero-sum entries and block edits to ledger history',
+      'Deadlock-free concurrency by locking accounts in a fixed order',
+      'Transactional outbox relayed to Kafka; survives Kafka and Redis outages',
+      'Operations console: live throughput, reconciliation, outbox and runnable demo scenarios',
+    ],
+    details: [
+      'Measured 444 req/s at 97 ms P99 (p50 11 ms) with 16 concurrent clients on a 15 W laptop CPU, with the whole stack in one 4 GB Docker VM: 0 errors, 0 double debits, 0 deadlocks, and the ledger balanced after 117,000+ entries.',
+      'Wrote 50 automated tests against real PostgreSQL and Redis via Testcontainers, including 600 concurrent transfers, a 16-way duplicate-request storm and database-trigger tests.',
+      'Verified failure modes end to end: with Kafka down, payments still settle and events drain on recovery; with Redis down, payments still settle exactly once.',
+      'Made the outbox relay safe to run on several nodes using FOR UPDATE SKIP LOCKED with leases, so events are published once without a coordinator.',
+    ],
+  },
+
+  // ── 2. SYNO ──────────────────────────────────────────────────────
+  {
+    id: 'syno-gym-saas',
+    title: 'SYNO',
+    shortTitle: 'SYNO',
+    tagline: 'Multi-Tenant Gym Management SaaS with an AI Fitness Coach',
+    category: 'B2B SaaS · Full Stack + Mobile',
+    status: 'Deployed',
+    year: '2026',
+    featured: true,
+    role: 'Full Stack Developer & Product Owner',
+    purpose:
+      'Give Indian gym owners one place to run every branch (members, payments, renewals, attendance, staff and profit) and give their members an app that makes training a habit.',
+    problemSolved:
+      'Gyms run on registers, spreadsheets and WhatsApp, so renewals are missed, payments are hard to track and members quietly stop coming. SYNO brings operations, money and member engagement into one bilingual product that works on low-end phones.',
+    description:
+      'Multi-tenant gym SaaS: owner and staff dashboards for memberships, payments, attendance, classes and profit across branches, plus an Android member app with three-tap workout logging and AI-written weekly reports.',
+    longDescription:
+      'Gym owners manage every branch from a web dashboard: members and renewals, payments with receipts, QR and location-aware attendance, classes with waitlists, personal training, staff, expenses and profit, with WhatsApp reminders, push notifications and a monthly PDF report. Members use an Android or web app in Hindi or English to punch in, log a workout in three taps after training, see which muscle groups they train or miss, earn levels and streaks, book classes, and get weekly and monthly progress reports from "Pulsy", an AI coach. A platform console manages all gyms on the SaaS. I designed and built the product end to end: product design, backend, web frontend, Android app, AI features and deployment.',
+    architecture:
+      'Spring Boot (Java 21) REST API with PostgreSQL and Flyway, built as a multi-tenant system with role-based access and per-gym data isolation. React + TypeScript web app (installable PWA) and a Capacitor Android app share one codebase. Google Gemini powers the AI coach with a rule-based fallback so a report is always produced. Web Push and Firebase Cloud Messaging for notifications. GitHub Actions CI runs 1,100+ automated tests and secret scanning on every push; deployed on Vercel and Render.',
+    image: `${SY}/syno-cover.png`,
+    gallery: [
+      { src: `${SY}/syno-cover.png`, alt: "SYNO: 'Run every branch from one place.' with the owner dashboard on a laptop and the member app on a phone" },
+      { src: `${SY}/syno-owner-dashboard-desktop.webp`, alt: "Gym owner dashboard: today's check-ins, members inside now, approvals, renewals due and an AI daily brief" },
+      { src: `${SY}/syno-member-today-mobile.webp`, alt: "Member app Today screen with activity rings, punch-in status and today's workout", device: 'mobile' },
+      { src: `${SY}/syno-owner-money-desktop.webp`, alt: 'Money dashboard with collections, expenses and profit per month and per branch' },
+      { src: `${SY}/syno-member-quicklog-mobile.webp`, alt: 'Post-workout quick log: body parts, time and effort in three taps', device: 'mobile' },
+      { src: `${SY}/syno-owner-attendance-desktop.webp`, alt: 'Attendance: who came today, who is inside now and who has not come for days' },
+      { src: `${SY}/syno-member-report-mobile.webp`, alt: "Weekly report from the AI coach 'Pulsy'", device: 'mobile' },
+      { src: `${SY}/syno-owner-members-desktop.webp`, alt: 'Members list with membership status, plan and expiry across branches' },
+      { src: `${SY}/syno-member-balance-mobile.webp`, alt: 'Body balance: which muscle groups the member trains most and what to focus on next', device: 'mobile' },
+      { src: `${SY}/syno-owner-renewals-desktop.webp`, alt: 'Renewals due this week with one-tap renewal' },
+      { src: `${SY}/syno-platform-gyms-desktop.webp`, alt: 'Platform admin console: directory of gyms on the platform' },
+      { src: `${SY}/syno-member-chat-mobile.webp`, alt: 'Chat with Pulsy, the AI fitness buddy', device: 'mobile' },
+      { src: `${SY}/syno-hi-owner-dashboard-desktop.webp`, alt: 'The owner dashboard in Hindi' },
+      { src: `${SY}/syno-hi-member-today-mobile.webp`, alt: 'The member app in Hindi and dark mode', device: 'mobile' },
+      { src: `${SY}/syno-dark-owner-money-desktop.webp`, alt: 'The money dashboard in dark mode' },
+    ],
     tags: [
       { label: 'Java 21', color: '#F8981D' },
       { label: 'Spring Boot', color: '#68BD45' },
-      { label: 'PostgreSQL 16', color: '#336791' },
-      { label: 'Redis', color: '#DC382D' },
-      { label: 'Apache Kafka', color: '#FFFFFF' },
-      { label: 'HikariCP', color: '#19C3B1' },
-      { label: 'K6 Benchmarking', color: '#7D64FF' },
+      { label: 'React + TypeScript', color: '#61DAFB' },
+      { label: 'PostgreSQL', color: '#5B8FC9' },
+      { label: 'Android (Capacitor)', color: '#3DDC84' },
+      { label: 'Gemini AI', color: '#A08CFF' },
+      { label: 'GitHub Actions', color: '#D8D0C5' },
     ],
-    githubUrl: 'https://github.com/PRINCE200016/HydraPay.git',
+    liveUrl: 'https://pulseport-9wiq.vercel.app',
+    liveLabel: 'Product site',
+    appUrl: 'https://pulseport-rho.vercel.app/',
+    appLabel: 'Open app',
+    privateNote: 'Commercial product: source code is private',
     metrics: [
-      { label: 'Throughput', value: '10,482 TPS' },
-      { label: 'P99 Latency', value: '13.4 ms' },
-      { label: 'Double Debits', value: '0 Failures' },
-      { label: 'DB Deadlocks', value: '0 Deadlocks' },
+      { label: 'User roles', value: '4' },
+      { label: 'Languages', value: 'EN + HI' },
+      { label: 'Automated tests', value: '1,100+' },
+      { label: 'Platforms', value: 'Web + Android' },
     ],
     keyFeatures: [
-      'Strict double-entry bookkeeping ensuring debits equal credits on every transaction',
-      '2-tier distributed idempotency layer (Redis SETNX + PostgreSQL unique constraints)',
-      'Transactional Outbox pattern with Debezium/Kafka integration for zero-loss message publishing',
-      'Deterministic pessimistic locking (SELECT FOR UPDATE) ordered by account ID to prevent deadlocks',
-      'Automated K6 distributed load testing suite benchmarking real-world high concurrency',
+      'Multi-tenant SaaS: many gyms and branches with strict per-gym data isolation',
+      'Four roles with their own apps: platform admin, gym owner, branch admin and member',
+      'Memberships, renewals, receipts, expenses and profit per branch',
+      'QR and location-aware attendance, with WhatsApp nudges for members who stop coming',
+      'Android member app: three-tap post-workout log, muscle-balance insights, levels and streaks',
+      'AI coach "Pulsy": chat plus weekly and monthly reports by email and in the app',
+      'Hindi and English, dark mode, push notifications; works on a 360 px phone',
     ],
     details: [
-      'Engineered a fault-tolerant financial settlement engine using ACID transactions, strict double-entry bookkeeping, and deterministic SELECT FOR UPDATE account locking, preventing balance inconsistencies and database deadlocks under concurrent transfers.',
-      'Implemented 2-tier distributed idempotency with Redis SETNX fast-locking and PostgreSQL unique constraints, protecting against duplicate client retries and double-debit scenarios during network failures and cache outages.',
-      'Built a Transactional Outbox + Kafka event pipeline for reliable asynchronous settlement events; optimized PostgreSQL indexing and connection pooling and validated the architecture with simulated load tests reaching 10,482 TPS, 13.4 ms P99 latency, 0 double-debit failures, and 0 database deadlocks.',
+      'Owned the product end to end: product design, Spring Boot backend, React web app, Capacitor Android app, AI features, CI/CD and deployment.',
+      'Built a CI pipeline in GitHub Actions running 800+ backend tests (JUnit 5, Mockito, Testcontainers) and 370+ frontend tests (Vitest, Playwright) on every push, with secret scanning.',
+      'Designed the AI coach to degrade gracefully: if the model is unavailable, a rule-based fallback still produces every report.',
+      'Added privacy controls: members can export or delete their own data, and admin actions are audit-logged.',
     ],
   },
+
+  // ── 3. TripMind AI ───────────────────────────────────────────────
+  {
+    id: 'ai-travel-planner',
+    title: 'TripMind AI',
+    shortTitle: 'TripMind AI',
+    tagline: 'Budget-First AI Travel Planner with Verified Recommendations',
+    category: 'AI · Full Stack',
+    status: 'Live',
+    year: '2026',
+    featured: true,
+    role: 'Full Stack Developer',
+    purpose:
+      'Help Indian travellers find trips they can actually afford and reach, including lesser-known places, with the full door-to-door cost before they decide.',
+    problemSolved:
+      'Travel apps and AI chatbots suggest places without checking real cost or reachability, and generic AI can invent details. TripMind lets AI discover widely, verifies every place on open map data, and prices trips with its own transparent rules, so recommendations never exceed the budget.',
+    description:
+      'AI travel planner for India: Gemini suggests famous places and hidden gems, every suggestion is verified on open map data with real weather, and a Java planner costs each trip door to door, showing only trips that fit the budget.',
+    longDescription:
+      "Users enter where they start (any town), dates, group, total budget and, in their own words, the trip they want. Google Gemini proposes destinations across India; each is verified against Wikipedia, GeoNames and OpenStreetMap, enriched with last year's weather and a photo, then costed by a rule-based Spring Boot planner that picks bus, train or flight, sizes rooms to the group, applies seasonal pricing and ranks by trip type, season, weather, crowds and travel effort. Only trips within budget are recommended; when none fit, the app says why and offers exact one-click fixes.",
+    architecture:
+      'Vanilla JS frontend on Vercel calling a Spring Boot 3.2 (Java 17) API in Docker on Hugging Face Spaces. AI discovery uses a Gemini model fallback chain; verification and weather come from Open-Meteo, Wikipedia and OpenStreetMap in parallel (CompletableFuture). PostgreSQL on Supabase stores users, hashed sessions, searches and requests. GitHub Actions keeps the API warm.',
+    image: `${TM}/tripmind-cover.png`,
+    gallery: [
+      { src: `${TM}/tripmind-cover.png`, alt: "TripMind home page with the headline 'Know what the whole trip costs before you choose where to go'" },
+      { src: `${TM}/tripmind-results-hidden-gems.png`, alt: 'AI-found hidden gem Amboli with a 97 match score and a full cost breakdown against a ₹20,000 budget' },
+      { src: `${TM}/tripmind-mobile-results.png`, alt: 'Result card on a phone with a hidden-gem badge, match score and a local tip', device: 'mobile' },
+      { src: `${TM}/tripmind-planner-dream-trip.png`, alt: "Planner step 2 with a 'Describe your dream trip' box and trip-type options" },
+      { src: `${TM}/tripmind-over-budget.png`, alt: 'TripMind explaining that nothing fits a ₹6,000 budget, with one-click fixes' },
+      { src: `${TM}/tripmind-results-reasons-day-plan.png`, alt: 'Reasons a trip was recommended, month-specific cautions, and a day-by-day plan' },
+      { src: `${TM}/tripmind-mobile-planner.png`, alt: 'TripMind planner on a phone', device: 'mobile' },
+      { src: `${TM}/tripmind-how-it-works.png`, alt: 'How it works: every recommendation is costed before it is shown' },
+      { src: `${TM}/tripmind-destinations.png`, alt: 'Destinations browser with filters and month-by-month best-time bars' },
+      { src: `${TM}/tripmind-admin-console.png`, alt: 'Admin console overview (sample data in demo mode)' },
+    ],
+    tags: [
+      { label: 'Java 17', color: '#F8981D' },
+      { label: 'Spring Boot 3', color: '#68BD45' },
+      { label: 'Gemini AI', color: '#A08CFF' },
+      { label: 'PostgreSQL / Supabase', color: '#3ECF8E' },
+      { label: 'JavaScript', color: '#F7DF1E' },
+      { label: 'Docker', color: '#2496ED' },
+    ],
+    githubUrl: 'https://github.com/PRINCE200016/travelai',
+    liveUrl: 'https://tripmind-ai.vercel.app',
+    metrics: [
+      { label: 'AI places verified', value: '7–8 of 8' },
+      { label: 'AI search', value: '11–20 s' },
+      { label: 'Over-budget results', value: '0' },
+      { label: 'Automated tests', value: '49' },
+    ],
+    keyFeatures: [
+      'AI discovery of famous places and hidden gems anywhere in India',
+      'Every AI suggestion verified on open map data, so no invented places reach the user',
+      'Door-to-door cost model: bus, train or flight, stay, food, local travel, activities, seasonal pricing',
+      'Budget-first results with honest "nothing fits" states and one-click fixes',
+      'Real weather, crowd estimates, local tips and a day-by-day outline',
+      'Mobile-first design, shareable result links, admin console with CSV lead export',
+    ],
+    details: [
+      'Built a Gemini model fallback chain with per-model timeouts and cool-downs after diagnosing a retired model (404) and an overloaded one (timeouts).',
+      'Designed a verification pipeline (Wikipedia → GeoNames → OpenStreetMap) that rejects AI suggestions not found on the map.',
+      "Wrote a transport-choice algorithm that minimises fare plus the value of daylight hours lost, so tight budgets get overnight buses and generous ones get flights.",
+      'Hardened the API: protected admin routes, hashed session tokens, bcrypt passwords, validation, rate limiting and XSS-safe rendering.',
+    ],
+  },
+
+  // ── 4. Jarvis ────────────────────────────────────────────────────
   {
     id: 'ai-chatbot',
-    title: 'AI Chatbot — Multimodal Voice & Text Assistant',
-    shortTitle: 'AI Chatbot',
+    title: 'Jarvis',
+    shortTitle: 'Jarvis',
+    tagline: 'Voice-Enabled Conversational AI Assistant',
+    category: 'AI · Full Stack',
+    status: 'Live',
     role: 'Full Stack Developer',
-    purpose: 'Offer a multimodal interactive AI assistant with natural language understanding, real-time voice streaming, and persistent conversation context.',
-    problemSolved: 'Enables hands-free voice search and seamless conversation streaming with low response latency, rate-limited proxy security, and secure API key management.',
-    description: 'Full-stack AI assistant featuring text and voice input, powered by OpenAI with a Spring Boot gateway and real-time audio wave feedback.',
-    longDescription: 'A full-stack multimodal AI assistant with both text and voice input modes. Built a Spring Boot backend gateway with rate limiting and secure API proxying to OpenAI. Supabase stores conversation history and contextual threads. The React frontend renders real-time audio wave feedback during voice recognition. Streamed server responses for low perceived latency.',
-    architecture: 'React.js frontend with Web Audio API for audio wave rendering, communicating via REST endpoints to a Spring Boot service layer, backed by Supabase PostgreSQL and OpenAI API streaming.',
+    purpose:
+      'A conversational assistant that users can talk to or type to, with accounts and saved conversation history.',
+    problemSolved:
+      'Calling an LLM directly from the browser exposes API keys and gives no control over usage. Jarvis puts a Spring Boot gateway between the UI and OpenAI, so keys stay on the server and conversations are stored per user.',
+    description:
+      'Full-stack AI assistant with voice and text input, user sign-in, and saved conversations, built on a Spring Boot gateway to the OpenAI API with a React frontend.',
+    longDescription:
+      'Jarvis is a full-stack AI assistant with voice and text input. A Spring Boot backend acts as a secure gateway to the OpenAI API, so the API key never reaches the browser. Users sign in, and their conversation history is stored in Supabase. The React frontend handles speech input and the chat interface.',
+    architecture:
+      'React frontend → Spring Boot REST gateway (authentication, API proxying) → OpenAI API, with Supabase (PostgreSQL) for users and conversation history. Deployed on Hugging Face Spaces.',
     image: '/images/AI-chatbot.png',
     tags: [
       { label: 'Spring Boot', color: '#68BD45' },
-      { label: 'React.js', color: '#61DAFB' },
-      { label: 'OpenAI API', color: '#FFFFFF' },
+      { label: 'React', color: '#61DAFB' },
+      { label: 'OpenAI API', color: '#D8D0C5' },
       { label: 'Supabase', color: '#3ECF8E' },
-      { label: 'Web Audio API', color: '#F7DF1E' },
     ],
-    githubUrl: 'https://github.com/PRINCE200016/chatbot-avis.git',
+    githubUrl: 'https://github.com/PRINCE200016/chatbot-avis',
     liveUrl: 'https://huggingface.co/spaces/Arjunrajawat/Jarvis',
-    metrics: [
-      { label: 'Input Modes', value: 'Voice + Text' },
-      { label: 'Streaming', value: 'Real-Time' },
-      { label: 'Gateway', value: 'Spring Boot' },
-      { label: 'Context Storage', value: 'Supabase' },
-    ],
     keyFeatures: [
-      'Voice and text dual-mode input with streaming low-latency responses',
-      'Spring Boot backend gateway with rate limiting and secure API proxying',
-      'Supabase database integration for conversation logging and history persistence',
-      'Modern React UI with real-time audio wave feedback visualization',
-      'Token tracking and graceful error recovery on network drops',
-    ],
-    details: [
-      'Architected a resilient proxy layer in Spring Boot to hide OpenAI credentials and enforce per-IP rate limits.',
-      'Designed real-time audio visualizer in React using the Web Audio API for live acoustic feedback during voice dictation.',
-      'Configured Supabase for fast JSON conversation storage and retrieval with indexing on user sessions.',
+      'Voice and text input',
+      'Spring Boot gateway keeps the OpenAI key server-side',
+      'User sign-in and per-user conversation history in Supabase',
+      'Responsive React interface',
     ],
   },
-  {
-    id: 'ai-travel-planner',
-    title: 'TripMind AI — Constraint-Aware Intelligent Itinerary Engine',
-    shortTitle: 'TripMind AI',
-    role: 'Full Stack Developer',
-    purpose: 'Help travelers generate end-to-end customized itineraries with realistic cost breakdowns, constraint validations, and dynamic activity scheduling.',
-    problemSolved: 'Solves the cognitive overload of vacation planning by automating budget calculations, travel schedules, and lodging recommendations tailored to strict user constraints.',
-    description: 'Intelligent travel planning web app that generates personalized itineraries based on budget, duration, and user preferences with smart constraint validation.',
-    longDescription: 'TripMind AI automates the cognitive overload of vacation planning. Users specify their budget, duration, and preferences; the system generates a constraint-aware, end-to-end itinerary with realistic cost breakdowns, activity scheduling, and dynamic destination filtering. Built with a Java/Spring Boot backend and responsive frontend.',
-    architecture: 'Java & Spring Boot backend logic managing destination catalogs, Supabase for trip persistence, and a responsive client frontend with cost breakdown graphs.',
-    image: '/images/AI-travel-Planner.png',
-    tags: [
-      { label: 'Java', color: '#F8981D' },
-      { label: 'Spring Boot', color: '#68BD45' },
-      { label: 'JavaScript', color: '#F7DF1E' },
-      { label: 'Supabase', color: '#3ECF8E' },
-      { label: 'HTML5 & CSS3', color: '#F16529' },
-    ],
-    githubUrl: 'https://github.com/PRINCE200016/travelai.git',
-    liveUrl: 'https://tripmind-ai.vercel.app',
-    metrics: [
-      { label: 'Budget Precision', value: '100% Constrained' },
-      { label: 'Generation Time', value: '< 2.5s' },
-      { label: 'Device Support', value: 'Mobile First' },
-      { label: 'Persistence', value: 'Supabase DB' },
-    ],
-    keyFeatures: [
-      'Constraint-aware itinerary generation tailored to exact financial budgets',
-      'Dynamic destination filtering with geographical clustering and weather awareness',
-      'Interactive cost breakdown and timeline visualization',
-      'Responsive user interface built with clean mobile-first ergonomics',
-      'Shareable itinerary links and exportable trip summaries',
-    ],
-    details: [
-      'Engineered constraint validation algorithms that eliminate impossible flight/hotel cost combinations.',
-      'Built a database schema in Supabase with normalized destination and activity models.',
-      'Designed a smooth timeline view allowing users to tweak stops with instant recalculation.',
-    ],
-  },
-  {
-    id: 'weather-web',
-    title: 'SkyCast — Global Weather Intelligence & Forecasting Engine',
-    shortTitle: 'SkyCast',
-    role: 'Frontend Developer',
-    purpose: 'Deliver live weather forecasts, temperature trends, humidity metrics, and atmospheric conditions globally with instant responsiveness.',
-    problemSolved: 'Provides fast, lightweight weather lookup without bulky page loads, featuring resilient promise-based error handling for bad inputs or network failures.',
-    description: 'Premium weather intelligence app delivering real-time data, forecasts, and atmospheric conditions globally with fast async fetching and resilient error handling.',
-    longDescription: 'SkyCast is a fast, lightweight weather intelligence application. It fetches live weather data asynchronously from OpenWeather API with promise-based network recovery and client-side caching. Displays temperature, wind speed, humidity, and forecast data with visual indicators. Designed for speed, ergonomics, and resilience.',
-    architecture: 'Lightweight JavaScript application utilizing modern asynchronous fetch pipelines, client-side caching, and responsive CSS UI.',
-    image: '/images/Weather web.png',
-    tags: [
-      { label: 'JavaScript ES6+', color: '#F7DF1E' },
-      { label: 'OpenWeather API', color: '#EB6E4B' },
-      { label: 'HTML5 & CSS3', color: '#F16529' },
-      { label: 'Async Caching', color: '#19C3B1' },
-    ],
-    githubUrl: 'https://github.com/PRINCE200016/Weather-web.git',
-    liveUrl: 'https://weather-web-theta-mocha.vercel.app/',
-    metrics: [
-      { label: 'Global Cities', value: '200,000+' },
-      { label: 'Fetch Latency', value: '< 250ms' },
-      { label: 'Cache Strategy', value: 'Client Stored' },
-      { label: 'Availability', value: '99.9%' },
-    ],
-    keyFeatures: [
-      'Live city-based search with real-time temperature and condition reports',
-      'Asynchronous fetch with promise-based network recovery and retry mechanisms',
-      'Visual atmospheric indicators representing temperature, wind speed, UV, and humidity',
-      'Fast response time with client-side caching of recent searches',
-      'Geographical auto-detection with fallback search handling',
-    ],
-    details: [
-      'Integrated OpenWeather API with optimized JSON payload parsing and dynamic weather icons.',
-      'Implemented debounced city search inputs to avoid unnecessary API rate limit exhaustion.',
-      'Crafted custom CSS atmospheric widgets matching day/night conditions dynamically.',
-    ],
-  },
+
+  // ── 5. Resort booking site (client) ──────────────────────────────
   {
     id: 'garden-view-resort',
-    title: 'Garden View Resort — Luxury Hospitality & Booking Portal',
-    shortTitle: 'Garden View Resort',
+    title: 'Resort Booking & Lead-Capture Website',
+    shortTitle: 'Hospitality Website',
+    tagline: 'Production website for a resort client',
+    category: 'Client Project · Web',
+    status: 'Live',
+    client: 'Garden View Resort',
     role: 'Full Stack Developer',
-    purpose: 'Provide an attractive, high-converting hospitality portal for guests to explore resort suites, banquet amenities, and submit booking inquiries.',
-    problemSolved: 'Enhances customer conversion and booking inquiry workflows for hospitality businesses with a high-fidelity visual experience and automated backend notifications.',
-    description: 'Responsive resort website showcasing amenities, services, and booking details — designed with modern UI principles and smooth navigation.',
-    longDescription: 'A high-fidelity hospitality portal for Garden View Resort. Features an interactive room catalog with gallery views, booking inquiry submission with backend validation and notification, dynamic pricing display, and seasonal discount highlights. Built with React, Spring Boot, and Supabase, fully responsive across all devices.',
-    architecture: 'React frontend integrated with Spring Boot services and Supabase database for inquiry management and booking request processing.',
+    purpose:
+      "Give a real resort a fast, mobile-friendly website that turns visitors into booking enquiries.",
+    problemSolved:
+      'The resort relied on phone calls and word of mouth. The site presents rooms, the restaurant, amenities and the gallery, and gives guests three quick ways to enquire: an availability form, a call button and WhatsApp.',
+    description:
+      'Production website for Garden View Resort: rooms, restaurant, amenities and gallery, with an availability check form, click-to-call and WhatsApp enquiries. Built with React and a Spring Boot backend.',
+    longDescription:
+      'A live website built for Garden View Resort. Guests can browse rooms, the restaurant, amenities and the photo gallery, then check availability by dates and number of guests or contact the resort instantly by phone or WhatsApp. The React frontend is backed by Spring Boot services and Supabase for storing enquiries.',
+    architecture:
+      'React frontend (Bootstrap, responsive) integrated with Spring Boot REST services and a Supabase database for booking enquiries. Deployed on Vercel.',
     image: '/images/Garden view Resort.png',
     tags: [
-      { label: 'React.js', color: '#61DAFB' },
+      { label: 'React', color: '#61DAFB' },
       { label: 'Spring Boot', color: '#68BD45' },
-      { label: 'Java', color: '#F8981D' },
       { label: 'Supabase', color: '#3ECF8E' },
-      { label: 'Bootstrap 5', color: '#7952B3' },
-      { label: 'CSS3', color: '#379AD6' },
+      { label: 'Bootstrap', color: '#9C7BD6' },
     ],
-    githubUrl: 'https://github.com/PRINCE200016/Garden-View.git',
+    githubUrl: 'https://github.com/PRINCE200016/Garden-View',
     liveUrl: 'https://garden-view-resort.vercel.app',
-    metrics: [
-      { label: 'Catalog Rooms', value: 'Interactive' },
-      { label: 'Form Validation', value: 'Real-Time' },
-      { label: 'Responsiveness', value: '100% Mobile' },
-      { label: 'Notification', value: 'Instant Email' },
-    ],
     keyFeatures: [
-      'Interactive room catalog with high-resolution photo galleries and amenity checklists',
-      'Booking inquiry submission with client-side validation and backend email notifications',
-      'Dynamic pricing display and seasonal promotional discount highlights',
-      'Fully responsive across smartphones, tablets, laptops, and ultra-wide desktops',
-      'Location maps, banquet hall showcase, and customer testimonial sliders',
+      'Availability check by check-in, check-out and guests',
+      'Click-to-call and WhatsApp enquiry for instant leads',
+      'Rooms, restaurant, amenities and gallery pages',
+      'Fully responsive across phones, tablets and desktops',
     ],
-    details: [
-      'Designed responsive UI cards with lightbox photo previewing for luxury suites.',
-      'Created Spring Boot REST endpoints to capture and validate reservation leads.',
-      'Connected Supabase tables with automated timestamps and inquiry tracking statuses.',
+  },
+
+  // ── 6. SkyCast ───────────────────────────────────────────────────
+  {
+    id: 'weather-web',
+    title: 'SkyCast',
+    shortTitle: 'SkyCast',
+    tagline: 'Real-Time Weather Dashboard',
+    category: 'Frontend · API Integration',
+    status: 'Live',
+    role: 'Frontend Developer',
+    purpose: 'Look up current weather for any city quickly, in a clean, animated interface.',
+    problemSolved:
+      'Most weather sites are slow and cluttered with ads. SkyCast is a lightweight single page that fetches live data asynchronously and handles bad input and network errors gracefully.',
+    description:
+      'Lightweight weather app in vanilla JavaScript: city search, live conditions from the OpenWeather API, asynchronous fetching with error handling, and an animated glass-style UI.',
+    longDescription:
+      'SkyCast fetches live weather for any city from the OpenWeather API using async/await, and shows temperature, conditions, humidity and wind in an animated, glass-style interface. Invalid cities and network failures produce clear messages instead of a broken page.',
+    architecture:
+      'Vanilla JavaScript single-page app with asynchronous fetch to the OpenWeather REST API, error handling, and responsive CSS. Deployed on Vercel.',
+    image: '/images/Weather web.png',
+    tags: [
+      { label: 'JavaScript', color: '#F7DF1E' },
+      { label: 'OpenWeather API', color: '#EB6E4B' },
+      { label: 'HTML5 & CSS3', color: '#F16529' },
+    ],
+    githubUrl: 'https://github.com/PRINCE200016/Weather-web',
+    liveUrl: 'https://weather-web-theta-mocha.vercel.app/',
+    keyFeatures: [
+      'City search with live temperature, conditions, humidity and wind',
+      'Async data fetching with clear error states',
+      'Animated, responsive interface',
     ],
   },
 ];

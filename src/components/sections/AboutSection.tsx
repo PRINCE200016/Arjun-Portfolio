@@ -13,8 +13,8 @@ const highlights = [
   },
   {
     icon: Gauge,
-    value: '10,482 TPS',
-    label: 'HydraPay settlement engine, load tested',
+    value: '444 req/s',
+    label: 'HydraPay payment ledger, zero double debits',
   },
   {
     icon: GraduationCap,
@@ -77,7 +77,7 @@ const AboutSection = () => {
               <p>
                 Outside client work, I build backend systems in Java. HydraPay,
                 my financial settlement engine with a double-entry ledger,
-                reached 10,482 TPS in load tests with zero double debits and zero
+                handled 444 req/s in measured load tests with zero double debits and zero
                 deadlocks. It grew out of my Java Full Stack training at Itrainu
                 Technologies, Indore, where my project won the Best Project Award.
                 I also hold a B.Sc. in Computer Science from Jiwaji University,

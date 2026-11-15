@@ -45,7 +45,22 @@
     ],
     "viewProjects": "VOIR LES PROJETS",
     "downloadResume": "TÉLÉCHARGER LE CV",
-    "contactMe": "CONSTRUISONS ENSEMBLE"
+    "contactMe": "CONSTRUISONS ENSEMBLE",
+    "tagline": "Je construis des backends fiables en Java et Spring Boot : un registre de paiements qui ne débite jamais deux fois, un SaaS multi-tenant sur le web et Android, et les applications d'entreprise utilisées chaque jour.",
+    "proof": [
+      {
+        "value": "444 req/s",
+        "label": "Registre de paiements HydraPay, 0 double débit"
+      },
+      {
+        "value": "Web + Android",
+        "label": "SaaS pour salles de sport SYNO, en production"
+      },
+      {
+        "value": "8 systèmes",
+        "label": "livrés chez D-Table Analytics"
+      }
+    ]
   },
   "about": {
     "station": "02 — À PROPOS",
@@ -71,7 +86,14 @@
         "title": "Développeur Apps Script",
         "institution": "D-Table Analytics, Bhopal",
         "type": "Travail",
-        "details": "Conception et maintenance d'applications métier avec Google Apps Script, JavaScript, HTML, CSS et l'API Google Sheets, incluant les modules SIRH, gestion des présences, O2D, FMS d'achat, inventaire et tableaux de bord ERP."
+        "details": "Développeur full stack d'applications métier basées sur Google Apps Script, JavaScript et les API Google Sheets.",
+        "highlights": [
+          "Livré 8 systèmes métier pour les opérations des clients : RH, présence, commande-à-expédition, FMS achats et ventes, stock, tableaux de bord ERP et un moteur automatisé de planification des tâches.",
+          "Mis en place le contrôle d'accès par rôle, l'authentification unique (SSO) et des permissions par module dans toutes les applications intégrées.",
+          "Amélioré les performances sur de gros volumes Google Sheets grâce au traitement par lots, au cache, au chargement différé et à moins d’appels serveur.",
+          "Automatisé validations, tâches planifiées, notifications et rapports PDF/Excel/CSV ; migré et rapproché plusieurs mois de données de présence.",
+          "Je travaille directement avec les clients sur les besoins, les tests et le support en production."
+        ]
       },
       {
         "id": "full-stack-java-course",
@@ -167,7 +189,7 @@
         "title": "Performance & Tests",
         "description": "Tests de charge, étalonnage de concurrence et assurance qualité de bout en bout.",
         "skills": [
-          "K6 Load Testing",
+          "Load & Concurrency Testing",
           "Query & Index Optimization",
           "Connection Pooling",
           "Client-side Pagination",
@@ -256,103 +278,7 @@
     "metricsLabel": "MÉTRIQUES DE PERFORMANCE",
     "liveDemo": "DÉMO EN DIRECT",
     "viewCode": "VOIR LE CODE",
-    "close": "FERMER",
-    "items": [
-      {
-        "id": "hydrapay",
-        "title": "HydraPay — Moteur de Règlement Financier & Grand Livre en Partie Double",
-        "shortTitle": "HydraPay",
-        "description": "Moteur de règlement financier tolérant aux pannes avec comptabilité stricte en partie double, idempotence distribuée à 2 niveaux et pipeline Outbox + Kafka — testé jusqu'à 10 482 TPS à 13,4 ms de latence P99.",
-        "purpose": "Fournir un registre financier hautement simultané sans aucune perte de données, capable de traiter des milliers de transactions sans double débit.",
-        "problemSolved": "Supprime les conflits d'accès concurrents, les doublons lors des pertes de réseau et les interblocages de base de données.",
-        "architecture": "Spring Boot, pool HikariCP, PostgreSQL 16 avec contraintes strictes, Redis pour verrous instantanés et Apache Kafka pour le règlement asynchrone.",
-        "keyFeatures": [
-          "Comptabilité stricte en partie double assurant l'équilibre débits/crédits à chaque transaction",
-          "Idempotence distribuée à deux niveaux (verrous Redis SETNX + contraintes uniques PostgreSQL)",
-          "Pattern Transactional Outbox avec intégration Kafka pour publication garantie sans perte",
-          "Verrouillage pessimiste déterministe (SELECT FOR UPDATE) ordonné par ID de compte pour prévenir tout blocage",
-          "Suite de tests de charge distribuée K6 validant les performances en conditions réelles"
-        ],
-        "metrics": [
-          {
-            "label": "Débit",
-            "value": "10 482 TPS"
-          },
-          {
-            "label": "Latence P99",
-            "value": "13,4 ms"
-          },
-          {
-            "label": "Doubles Débits",
-            "value": "0 Erreur"
-          },
-          {
-            "label": "Interblocages DB",
-            "value": "0 Blocage"
-          }
-        ]
-      },
-      {
-        "id": "ai-chatbot",
-        "title": "Chatbot IA Multimodal",
-        "shortTitle": "AI Chatbot",
-        "description": "Application full-stack intégrant saisie vocale et textuelle, exploitant des API RESTful pour une interaction fluide avec OpenAI.",
-        "purpose": "Offrir un assistant conversationnel interactif avec compréhension du langage naturel et reconnaissance vocale.",
-        "problemSolved": "Permet des échanges vocaux instantanés et un streaming de réponses ultra-rapide sans délai perçu.",
-        "architecture": "Frontend React.js communiquant via endpoints REST avec Spring Boot, sauvegardé dans Supabase et propulsé par OpenAI.",
-        "keyFeatures": [
-          "Mode double voix et texte avec streaming en temps réel des réponses",
-          "Passerelle Spring Boot avec limitation de débit et proxy d'API sécurisé",
-          "Intégration de la base Supabase pour la persistance de l'historique de discussion",
-          "Interface React moderne avec visualisation d'ondes sonores en direct"
-        ]
-      },
-      {
-        "id": "ai-travel-planner",
-        "title": "Planificateur de Voyage Intelligent",
-        "shortTitle": "TripMind AI",
-        "description": "Application web intelligente générant des itinéraires sur mesure selon le budget, la durée et les préférences. Comprend l'estimation dynamique des coûts.",
-        "purpose": "Aider les voyageurs à concevoir des itinéraires complets avec répartition budgétaire réaliste et planning d'activités.",
-        "problemSolved": "Élimine la surcharge mentale de planification en automatisant les calculs budgétaires et le choix d'hébergements adaptés.",
-        "architecture": "Backend Java & Spring Boot gérant les catalogues d'attractions, Supabase pour le stockage et frontend client réactif.",
-        "keyFeatures": [
-          "Génération d'itinéraires respectant scrupuleusement les contraintes budgétaires",
-          "Filtrage dynamique des destinations par regroupement géographique",
-          "Visualisation interactive des coûts et calendrier d'activités",
-          "Interface utilisateur moderne optimisée pour les terminaux mobiles"
-        ]
-      },
-      {
-        "id": "weather-web",
-        "title": "Portail Météo en Temps Réel",
-        "shortTitle": "Weather Web",
-        "description": "Application météo fournissant des données climatiques en direct, avec requêtes asynchrones résilientes aux coupures réseau.",
-        "purpose": "Fournir des prévisions météorologiques, températures et métriques atmosphériques précises dans le monde entier.",
-        "problemSolved": "Offre une consultation météorologique légère et instantanée sans rechargement de page lourd.",
-        "architecture": "Application Vanilla JavaScript légère avec intégration asynchrone à l'API OpenWeather.",
-        "keyFeatures": [
-          "Recherche par ville avec relevé instantané de température et conditions actuelles",
-          "Récupération asynchrone avec gestion intelligente des erreurs de connexion",
-          "Indicateurs graphiques pour l'humidité, la vitesse du vent et la pression",
-          "Mise en cache côté client pour un temps de réponse immédiat"
-        ]
-      },
-      {
-        "id": "garden-view-resort",
-        "title": "Site Web Resort Garden View",
-        "shortTitle": "Garden View Resort",
-        "description": "Portail web haut de gamme mettant en valeur les suites, prestations et réservations d'un domaine hôtelier.",
-        "purpose": "Offrir une vitrine digitale élégante permettant aux clients de découvrir les chambres et de formuler des demandes de réservation.",
-        "problemSolved": "Améliore la conversion client et fluidifie le traitement des réservations pour les établissements d'accueil.",
-        "architecture": "Frontend React connecté aux services Spring Boot et base de données Supabase.",
-        "keyFeatures": [
-          "Catalogue interactif des chambres avec galeries et inventaire des équipements",
-          "Formulaire de réservation avec validation de données et notification backend",
-          "Affichage des offres saisonnières et des tarifs actualisés",
-          "Ergonomie parfaitement adaptée aux smartphones, tablettes et ordinateurs"
-        ]
-      }
-    ]
+    "close": "FERMER"
   },
   "contact": {
     "station": "06 — CONTACT",

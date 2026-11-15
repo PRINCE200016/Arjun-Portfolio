@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useI18n } from '@/hooks/useI18n';
 import { personalInfo } from '@/data/portfolioData';
+import ResumeViewer from '@/components/ResumeViewer';
 import { Mail, Linkedin, Github, MessageCircle, Send, CheckCircle, FileText } from 'lucide-react';
 
 export default function ContactStation() {
   const { t } = useI18n();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,12 +101,11 @@ export default function ContactStation() {
                 <Github className="w-5 h-5 text-white/60 group-hover:text-white" />
                 <span className="font-mono text-[10px] text-white/50 tracking-wider">GITHUB</span>
               </a>
-              <a href="https://drive.google.com/file/d/1nwLvNGVSfoLy8ToAHyoC8FF12CWyE1C8/view"
-                target="_blank" rel="noopener noreferrer"
+              <button type="button" onClick={() => setResumeOpen(true)}
                 className="p-4 rounded-lg bg-[#0e0e12]/80 border border-white/10 hover:border-white/30 flex flex-col items-center justify-center gap-2 group transition-all">
                 <FileText className="w-5 h-5 text-white/60 group-hover:text-white" />
                 <span className="font-mono text-[10px] text-white/50 tracking-wider">{t.contact.resumeLabel}</span>
-              </a>
+              </button>
             </div>
           </motion.div>
 
@@ -165,6 +166,7 @@ export default function ContactStation() {
           </motion.div>
         </div>
       </div>
+      <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </section>
   );
 }

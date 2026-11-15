@@ -1,14 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { ExperienceProvider, useExperience } from '@/hooks/useExperience';
 import { I18nProvider } from '@/hooks/useI18n';
 import { SoundProvider, useSound } from '@/hooks/useSound';
 import { useLenis } from '@/components/ui/LenisProvider';
 
-import LoadingScreen from '@/components/ui/LoadingScreen';
-import EntryScreen from '@/components/ui/EntryScreen';
 import CustomCursor from '@/components/ui/CustomCursor';
 import Navigation from '@/components/ui/Navigation';
 import Chatbot from '@/components/Chatbot';
@@ -77,36 +75,10 @@ function useProceduralAudio() {
 
 /* ─── Main Portfolio Content ─── */
 function PortfolioApp() {
-  const { loaded, setLoaded, entered, setEntered, activeSection, setActiveSection } = useExperience();
-  const [loadProgress, setLoadProgress] = useState(0);
-  const { playChime, initAudio } = useProceduralAudio();
-
-  // Simulated asset and shader compilation loading
-  useEffect(() => {
-    let current = 0;
-    const interval = setInterval(() => {
-      current += Math.random() * 22 + 8;
-      if (current >= 100) {
-        current = 100;
-        setLoadProgress(100);
-        clearInterval(interval);
-      } else {
-        setLoadProgress(Math.floor(current));
-      }
-    }, 120);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleLoadingComplete = useCallback(() => {
-    setLoaded(true);
-  }, [setLoaded]);
-
-  const handleEnter = useCallback(() => {
-    initAudio();
-    playChime(440, 0.4);
-    setEntered(true);
-  }, [initAudio, playChime, setEntered]);
+  // The portfolio opens straight to the content: no loading or entry gate.
+  // Language and sound are available in the top navigation bar.
+  const { activeSection, setActiveSection } = useExperience();
+  const { playChime } = useProceduralAudio();
 
   // Smooth navigation to station via Lenis
   const { lenis } = useLenis();
@@ -125,8 +97,6 @@ function PortfolioApp() {
 
   // IntersectionObserver to sync navigation bar with current station in view
   useEffect(() => {
-    if (!entered) return;
-
     const observers: IntersectionObserver[] = [];
     sectionIds.forEach((id, index) => {
       const el = document.getElementById(id);
@@ -150,7 +120,7 @@ function PortfolioApp() {
     return () => {
       observers.forEach((obs) => obs.disconnect());
     };
-  }, [entered, setActiveSection]);
+  }, [setActiveSection]);
 
   return (
     <div className="relative min-h-screen bg-[#07090C] text-[#F2F5F4] overflow-x-hidden selection:bg-[#19C3B1]/20 selection:text-[#8BE9DF]">
@@ -162,31 +132,13 @@ function PortfolioApp() {
       <div className="vignette" aria-hidden="true" />
 
       {/* Three.js World Background */}
-      <WorldScene className={entered ? 'canvas-clear' : 'canvas-blurred'} />
-
-      {/* Loading Sequence */}
-      {!loaded && (
-        <LoadingScreen progress={loadProgress} onComplete={handleLoadingComplete} />
-      )}
-
-      {/* Entry Sequence */}
-      {loaded && !entered && (
-        <EntryScreen visible={!entered} onEnter={handleEnter} />
-      )}
+      <WorldScene className="canvas-clear" />
 
       {/* Persistent System Navigation */}
-      <Navigation
-        activeSection={activeSection}
-        onNavigate={handleNavigate}
-        visible={entered}
-      />
+      <Navigation activeSection={activeSection} onNavigate={handleNavigate} visible />
 
       {/* Main Experience Stations */}
-      <main
-        className={`scroll-container relative z-10 transition-opacity duration-1000 ${
-          entered ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-      >
+      <main className="scroll-container relative z-10">
         <HomeStation />
         <AboutStation />
         <SkillsStation />
@@ -198,7 +150,7 @@ function PortfolioApp() {
         <footer className="py-12 border-t border-[#1E2A33]/80 relative z-10 text-center font-mono text-xs text-[#849096]">
           <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <span className="text-[#19C3B1]">ARJUN RAJAWAT</span> • FULL STACK ARCHITECT
+              <span className="text-[#19C3B1]">ARJUN RAJAWAT</span> • JAVA FULL STACK DEVELOPER
             </div>
             <div className="text-[11px] opacity-75">
               THE DEVELOPER SYSTEM • {new Date().getFullYear()}
@@ -226,7 +178,7 @@ function PortfolioApp() {
       </main>
 
       {/* Embedded Intelligent Chatbot */}
-      {entered && <Chatbot />}
+      <Chatbot />
     </div>
   );
 }
