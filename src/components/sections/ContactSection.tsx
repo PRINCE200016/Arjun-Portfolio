@@ -2,13 +2,12 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Github, Linkedin, Mail, Phone, Instagram } from "lucide-react";
+import { Github, Linkedin, Mail, Instagram } from "lucide-react";
 
 const socialLinks = [
     { name: "LinkedIn", icon: <Linkedin className="h-6 w-6"/>, url: "https://www.linkedin.com/in/arjunrajawat16" },
     { name: "GitHub", icon: <Github className="h-6 w-6"/>, url: "https://github.com/PRINCE200016" },
     { name: "Email", icon: <Mail className="h-6 w-6"/>, url: "mailto:arjunrajawat28@gmail.com" },
-    { name: "Phone", icon: <Phone className="h-6 w-6"/>, url: "tel:+917509245769" },
     { name: "Instagram", icon: <Instagram className="h-6 w-6"/>, url: "https://www.instagram.com/the_prince_rajawat/" },
 ];
 

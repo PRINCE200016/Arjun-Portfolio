@@ -69,7 +69,7 @@ const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([{
     id: '1',
-    content: `Hello! I am Arjun's AI Portfolio Assistant.\n\nI can answer questions about his **experience**, **projects**, **skills**, and how to **contact** him.\n\nFeel free to ask or pick a suggestion below!`,
+    content: `Hi! I'm Arjun's portfolio assistant.\n\nAsk me **why he'd be a great hire**, or about his **projects**, **skills** and **experience**. You can write in English or Hindi.`,
     isUser: false,
     timestamp: new Date(),
   }]);
@@ -78,14 +78,19 @@ const Chatbot = () => {
   const [activeChips, setActiveChips] = useState<string[]>(suggestedQuestions.slice(0, 4));
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, isTyping]);
+  // Scroll only the message list (scrollIntoView would also move the page behind the chat)
+  useEffect(() => {
+    const list = messagesEndRef.current?.parentElement;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+  }, [messages, isTyping, isOpen]);
 
   const getContextualFollowUps = (q: string): string[] => {
     const lq = q.toLowerCase();
-    if (lq.includes('hydrapay')) return ['What does Arjun do at D-Table?', "Arjun's top skills?", 'Show his projects', 'Contact Arjun?'];
-    if (lq.includes('d-table') || lq.includes('analytics')) return ['Tell me about HydraPay', "Arjun's top skills?", 'Educational background?', 'Contact Arjun?'];
-    if (lq.includes('skill')) return ['Tell me about HydraPay', 'What does Arjun do at D-Table?', 'Show his projects', 'Contact Arjun?'];
-    return ['Tell me about HydraPay', 'What does Arjun do at D-Table?', "Arjun's top skills?", 'Contact Arjun?'];
+    if (/hire|strength|fit|kyun|why/.test(lq)) return ['Tell me about HydraPay', 'What is SYNO?', 'Is he a fresher?', 'How can I contact Arjun?'];
+    if (lq.includes('hydrapay')) return ['Why should we hire Arjun?', 'What is SYNO?', 'Does he know Kafka?', 'How can I contact Arjun?'];
+    if (lq.includes('syno')) return ['Why should we hire Arjun?', 'Tell me about HydraPay', 'What does Arjun do at D-Table?', 'Can I see his resume?'];
+    if (lq.includes('d-table') || lq.includes('experience')) return ['Why should we hire Arjun?', 'Tell me about HydraPay', "Arjun's top skills?", 'Can I see his resume?'];
+    return ['Why should we hire Arjun?', 'Tell me about HydraPay', 'What is SYNO?', 'Can I see his resume?'];
   };
 
   const handleSendMessage = async (textToSend?: string) => {

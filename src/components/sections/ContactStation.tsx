@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useI18n } from '@/hooks/useI18n';
 import { personalInfo } from '@/data/portfolioData';
 import ResumeViewer from '@/components/ResumeViewer';
-import { Mail, Linkedin, Github, MessageCircle, Send, CheckCircle, FileText } from 'lucide-react';
+import { Mail, Linkedin, Github, Send, CheckCircle, FileText } from 'lucide-react';
 
 export default function ContactStation() {
   const { t } = useI18n();
@@ -25,8 +25,6 @@ export default function ContactStation() {
       setFormData({ name: '', email: '', message: '' });
     }, 700);
   };
-
-  const whatsappUrl = `https://wa.me/917509245769`;
 
   return (
     <section
@@ -54,25 +52,6 @@ export default function ContactStation() {
             transition={{ duration: 0.8 }}
             className="lg:col-span-5 space-y-4"
           >
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-5 rounded-lg bg-[#0e0e12]/80 border border-white/10 hover:border-emerald-500/50 flex items-center gap-4 group transition-all"
-            >
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
-                <MessageCircle className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="font-mono text-[10px] text-white/40 uppercase tracking-widest block">
-                  {t.contact.whatsappLabel}
-                </span>
-                <span className="font-serif text-base text-white group-hover:text-emerald-400 transition-colors">
-                  +91-7509245769
-                </span>
-              </div>
-            </a>
-
             <a
               href={`mailto:${personalInfo.email}`}
               className="p-5 rounded-lg bg-[#0e0e12]/80 border border-white/10 hover:border-white/30 flex items-center gap-4 group transition-all"

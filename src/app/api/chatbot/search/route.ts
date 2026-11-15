@@ -19,7 +19,6 @@ const TOTAL_BUDGET_MS = 22000;
 
 const contactInfo = {
   email: personalInfo.email,
-  phone: personalInfo.phone,
   linkedin: personalInfo.linkedin,
   github: personalInfo.github,
 };

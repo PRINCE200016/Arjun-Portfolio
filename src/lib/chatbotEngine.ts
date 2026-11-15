@@ -75,15 +75,7 @@ export function getBotResponse(userMessage: string, chatHistory: ChatMessage[] =
   const query = userMessage.toLowerCase().trim();
 
   // Normalize Hindi / Hinglish and common question phrases
-  const isHindi =
-    query.includes('kya') ||
-    query.includes('kaun') ||
-    query.includes('batao') ||
-    query.includes('kaise') ||
-    query.includes('kahan') ||
-    query.includes('baray') ||
-    query.includes('bare') ||
-    query.includes('karta');
+  const isHindi = /\b(kya|kaun|batao|bataiye|kaise|kahan|baray|bare|baare|karta|karte|kyun|kyu|kyon|karein|kare|karna|hai|hain|aata|aati|jaanta|janta|unka|uska|unki|mein|hum|aap|ko)\b/.test(query);
 
   // 1. OUT OF SCOPE / UNKNOWN TOPIC CHECK
   // Keywords related to Arjun, portfolio, tech, career
@@ -126,11 +118,46 @@ export function getBotResponse(userMessage: string, chatHistory: ChatMessage[] =
 Direct PDF: [Arjun_Rajawat_Resume.pdf](https://arjunrajawat-portfolio.vercel.app/resume/Arjun_Rajawat_Resume.pdf)`;
   }
 
-  // 1d. HIRING / AVAILABILITY
+  // 1d. WHY HIRE ARJUN / STRENGTHS / FIT: speak in his favour, backed by evidence
+  if (
+    /\bwhy (should|would|do|to)\b.*\b(hire|choose|pick|select|consider)\b/.test(query) ||
+    /\b(why|kyun|kyu|kyon)\b.*\b(hire|rakhe|rakhna|lena|le|choose)\b/.test(query) ||
+    /\b(hire|rakhe|rakhna|lena|le|choose)\b.*\b(why|kyun|kyu|kyon)\b/.test(query) ||
+    /\b(strength|strengths|good fit|right fit|best fit|stand out|standout|unique|different from other|what makes him|best candidate|convince me|sell me|pitch)\b/.test(query)
+  ) {
+    if (isHindi) {
+      return `Arjun ek strong hire kyun hai:
+• **Asli products banata hai, sirf tutorials nahi.** SYNO, ek multi-tenant gym SaaS, usne akele banaya: Spring Boot API, React web app, Android app aur AI coach. Ye deployed hai aur gyms ko offer ho raha hai, **1,100+ automated tests** ke saath.
+• **Correctness samajhta hai.** HydraPay, uska payment ledger, retries aur outages mein bhi paisa sirf ek baar move karta hai: **444 req/s, 97 ms P99, 0 double debits, 0 deadlocks**.
+• **Production mein deliver kar raha hai.** D-Table Analytics mein **8 business systems** ship kiye hain, clients ke saath requirements se deployment tak.
+• **AI ko zimmedari se use karta hai.** TripMind AI har AI suggestion ko map data pe verify karta hai.
+• **Shuru se pehchaan mili:** 80+ trainees mein **Best Project Award**.
+
+**Next step:** [${personalInfo.email}](mailto:${personalInfo.email}) pe email karein ya **Download Resume** button se resume dekhein.`;
+    }
+    return `Here's why Arjun is a strong hire:
+• **He ships real products, not tutorials.** He built SYNO, a multi-tenant gym SaaS, on his own: Spring Boot API, React web app, Android app and an AI coach. It is deployed and being offered to gyms, backed by **1,100+ automated tests**.
+• **He gets correctness right.** HydraPay, his payment ledger, moves money exactly once even with retries and outages: **444 req/s at 97 ms P99 with 0 double debits and 0 deadlocks**, proven by tests with 600 concurrent transfers.
+• **He already delivers in production.** At D-Table Analytics he has shipped **8 business systems** used by client teams, owning work from requirements to deployment.
+• **He uses AI responsibly.** TripMind AI verifies every AI suggestion against real map data, so users never see invented places.
+• **Recognised early:** **Best Project Award** among 80+ trainees.
+
+**Next step:** email him at [${personalInfo.email}](mailto:${personalInfo.email}) or open his resume with the **Download Resume** button.`;
+  }
+
+  // 1e. YEARS OF EXPERIENCE / FRESHER
+  if (/\b(fresher|years of experience|how much experience|how many years|kitna experience|kitne saal|junior|senior)\b/.test(query)) {
+    return `Arjun has worked professionally as a developer at **D-Table Analytics since July 2026**, where he has shipped 8 business systems used by client teams.
+
+What sets him apart is what he has built on his own: **HydraPay** (a payment ledger measured at 444 req/s with zero double debits), **SYNO** (a deployed multi-tenant SaaS with an Android app and 1,100+ tests) and **TripMind AI**. Each is designed, tested and shipped end to end, which shows depth beyond his years of experience.
+
+His resume is available from the **Download Resume** button.`;
+  }
+
+  // 1f. HIRING / AVAILABILITY
   if (query.includes('hire') || query.includes('hiring') || query.includes('available') || query.includes('salary') || query.includes('notice period') || query.includes('interview')) {
     return `For hiring, interviews or availability, please contact Arjun directly:
 • **Email:** [${personalInfo.email}](mailto:${personalInfo.email})
-• **Phone:** [${personalInfo.phone}](tel:${personalInfo.phone})
 • **LinkedIn:** [${personalInfo.linkedin}](${personalInfo.linkedin})
 
 His resume is available from the **Download Resume** button on this page.`;
@@ -364,7 +391,6 @@ ${tech.where.map((w) => `• ${w}`).join('\n')}`;
   ) {
     return `You can reach Arjun Rajawat directly through:
 • **Email:** [${personalInfo.email}](mailto:${personalInfo.email})
-• **Phone:** [${personalInfo.phone}](tel:${personalInfo.phone})
 • **LinkedIn:** [${personalInfo.linkedin}](${personalInfo.linkedin})
 • **GitHub:** [${personalInfo.github}](${personalInfo.github})
 • **Location:** Bhopal, Madhya Pradesh, India`;

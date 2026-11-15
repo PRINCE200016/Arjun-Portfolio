@@ -8,7 +8,6 @@
 - **Home / Hometown / Birthplace**: Bhind, Madhya Pradesh, India
 - **Current City / Location / Where do you live?**: Bhopal, Madhya Pradesh, India
 - **Email / Mail / Contact Email**: arjunrajawat28@gmail.com
-- **Phone / Mobile / Contact Number**: +91-7509245769
 - **LinkedIn / LinkedIn Profile**: [linkedin.com/in/arjunrajawat16](https://www.linkedin.com/in/arjunrajawat16)
 - **GitHub / GitHub Profile**: [github.com/PRINCE200016](https://github.com/PRINCE200016)
 
@@ -89,7 +88,6 @@ Arjun Rajawat is a 26-year-old Apps Script Developer and Java Full Stack Enginee
 
 ## 📄 Contact Details
 - **Email**: arjunrajawat28@gmail.com
-- **Phone**: +91-7509245769
 - **LinkedIn**: https://www.linkedin.com/in/arjunrajawat16
 - **GitHub**: https://github.com/PRINCE200016
 - **Location**: Bhopal, Madhya Pradesh, India
