@@ -45,3 +45,6 @@ firebase-debug.log
 firestore-debug.log
 # internal project notes (not for the public repo)
 /docs/project-assets/
+
+# generated resume variants (contain contact details)
+/scratch/resume/output/
