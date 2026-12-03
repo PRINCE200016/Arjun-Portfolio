@@ -44,7 +44,9 @@ export const DEFAULT_PREFS: JobPrefs = {
     'vice president', 'intern', 'internship', 'iii', ' iv', 'sales', 'marketing', 'recruit', 'designer', 'account executive',
     'data scientist', 'research scientist', 'phd', 'solutions engineer', 'sales engineer', 'support engineer', 'consultant',
   ],
-  maxYears: 2,
+  // Eligible when a job asks up to this many years; one more year is shown as a stretch.
+  maxYears: 1,
+  graduationYear: 2025,
   includeIndia: true,
   includeRemote: true,
   includeAbroadVisa: true,
@@ -56,7 +58,10 @@ export const DEFAULT_PREFS: JobPrefs = {
 };
 
 export function withDefaults(p: Partial<JobPrefs> | null | undefined): JobPrefs {
-  return { ...DEFAULT_PREFS, ...(p ?? {}) };
+  const merged = { ...DEFAULT_PREFS, ...(p ?? {}) };
+  // Preferences saved before eligibility checks existed used maxYears as a loose limit; reset it once.
+  if (p && p.graduationYear === undefined) merged.maxYears = DEFAULT_PREFS.maxYears;
+  return merged;
 }
 
 export const ADZUNA_COUNTRIES: Record<string, string> = {

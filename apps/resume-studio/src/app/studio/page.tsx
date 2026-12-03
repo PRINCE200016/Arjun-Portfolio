@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ResumeView from '@/components/ResumeView';
 import Extras from '@/components/Extras';
 import {
-  api, clearDraft, fileSafe, loadApplications, loadDraft, loadOverrides, printElement, saveApplication, saveDraft, uid,
+  api, clearDraft, fileSafe, loadApplications, loadDraft, loadJobState, loadOverrides, printElement, saveApplication, saveDraft,
+  saveJobState, storeSet, uid, withStatus, type JobMeta,
 } from '@/lib/client';
 import type {
   Application, AtsReport, FitReport, InterviewPrep, JobAnalysis, Outreach, ProfileOverrides, ResumeData, ValidationNote,
@@ -17,6 +18,8 @@ interface Draft {
   appId?: string;
   /** Set by the job feed / tracker: analyze the job as soon as the Studio opens */
   autoAnalyze?: boolean;
+  /** Details of a feed posting, used when it is first saved to the tracker */
+  jobMeta?: JobMeta;
   url: string;
   jobText: string;
   source?: string;
@@ -218,7 +221,7 @@ export default function Studio() {
       return saveApplication(
         prev
           ? { ...prev, ...app, createdAt: prev.createdAt, status: prev.status, notes: prev.notes, url: app.url ?? prev.url, history: prev.history }
-          : { ...app, source: 'Resume Studio', history: [{ status: 'saved', at: now }] }
+          : { ...app, ...(d.jobMeta ?? {}), source: d.jobMeta?.source ?? 'Resume Studio', history: [{ status: 'saved', at: now }] }
       );
     });
     if (r) {
@@ -226,6 +229,22 @@ export default function Studio() {
       setSaved('Saved to tracker.');
       setTimeout(() => setSaved(''), 2500);
     }
+  };
+
+  // "Not applying": hide it from the job feed and, if it is tracked, move it to Not applying.
+  const [declined, setDeclined] = useState(false);
+  const decline = async () => {
+    await run('save', async () => {
+      if (d.jobMeta?.jobId) {
+        const st = await loadJobState();
+        if (!st.dismissed.includes(d.jobMeta.jobId)) await saveJobState({ dismissed: [...st.dismissed, d.jobMeta.jobId] });
+      }
+      if (d.appId) {
+        const list = await loadApplications();
+        await storeSet('applications', list.map((a) => (a.id === d.appId ? withStatus(a, 'skipped') : a)));
+      }
+    });
+    setDeclined(true);
   };
 
   const reset = () => {
@@ -367,6 +386,12 @@ export default function Studio() {
               {d.resume ? 'Regenerate resume' : 'Generate tailored resume'}
             </button>
             {busy === 'tailor' && <span className="muted small">Selecting and rewriting your facts for this job…</span>}
+            <span className="spacer" />
+            {declined ? (
+              <span className="chip">Marked as not applying{d.jobMeta?.jobId ? ' and hidden from the feed' : ''}</span>
+            ) : (
+              <button type="button" className="btn ghost" disabled={Boolean(busy)} onClick={decline}>Not applying</button>
+            )}
           </div>
         </section>
       )}

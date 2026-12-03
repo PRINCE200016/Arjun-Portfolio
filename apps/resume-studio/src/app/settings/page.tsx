@@ -100,9 +100,14 @@ export default function SettingsPage() {
             </div>
             <div className="form-grid">
               <div className="field">
-                <label className="label" htmlFor="yrs">Maximum years of experience asked</label>
+                <label className="label" htmlFor="yrs">Eligible if a job asks up to (years)</label>
                 <input id="yrs" type="number" min={0} max={10} className="input" value={p.maxYears} onChange={(e) => save({ ...p, maxYears: Number(e.target.value) })} />
-                <span className="help">Roles asking 1 year more are shown as "stretch".</span>
+                <span className="help">One year more is shown as &quot;Check&quot; (stretch); more than that is hidden. Your experience is counted from your profile.</span>
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="grad">Your graduation year</label>
+                <input id="grad" type="number" min={2015} max={2035} className="input" value={p.graduationYear} onChange={(e) => save({ ...p, graduationYear: Number(e.target.value) })} />
+                <span className="help">Jobs only for other batches (for example &quot;2027 graduates&quot;) are hidden.</span>
               </div>
               <div className="field">
                 <label className="label" htmlFor="age">Posted within (days, search sites)</label>

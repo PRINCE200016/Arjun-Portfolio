@@ -5,10 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import ScoreBadge from '@/components/ScoreBadge';
 import {
-  api, appFromPosting, daysAgo, loadApplications, loadFeed, loadJobState, loadPrefs, openInStudio, saveApplication, saveFeed,
-  saveJobState, STATUS_META,
+  api, appFromPosting, daysAgo, loadApplications, loadFeed, loadJobState, loadPrefs, openInStudio, openPostingInStudio,
+  saveApplication, saveFeed, saveJobState, STATUS_META,
 } from '@/lib/client';
-import type { Application, FeedData, JobState, Posting, Region } from '@/lib/types';
+import type { Application, Eligibility, FeedData, JobState, Posting, Region } from '@/lib/types';
+
+type EligFilter = 'eligible' | 'check' | 'all';
+const ELIG_LABEL: Record<Eligibility, string> = { eligible: 'Eligible', check: 'Check details', ineligible: 'Not eligible' };
+const ELIG_ICON: Record<Eligibility, string> = { eligible: 'check', check: 'alert', ineligible: 'x' };
 
 const REGION_LABEL: Record<Region, string> = { india: 'India', remote: 'Remote', abroad: 'Abroad (visa)' };
 
@@ -31,6 +35,7 @@ export default function JobsPage() {
   const [days, setDays] = useState(0);
   const [sort, setSort] = useState<'match' | 'new'>('match');
   const [showDismissed, setShowDismissed] = useState(false);
+  const [elig, setElig] = useState<EligFilter>('check');
 
   useEffect(() => {
     Promise.all([loadFeed(), loadApplications(), loadJobState()])
@@ -67,6 +72,9 @@ export default function JobsPage() {
     const list = (feed?.jobs ?? []).filter((j) => {
       if (!showDismissed && dismissed.has(j.id)) return false;
       if (!regions.includes(j.region)) return false;
+      const e = j.eligibility ?? 'check';
+      if (elig === 'eligible' && e !== 'eligible') return false;
+      if (elig === 'check' && e === 'ineligible') return false;
       if (source !== 'all' && j.sourceLabel !== source) return false;
       if (j.score < minScore) return false;
       if (days && j.postedAt && Date.now() - new Date(j.postedAt).getTime() > days * 864e5) return false;
@@ -76,22 +84,32 @@ export default function JobsPage() {
     return sort === 'new'
       ? [...list].sort((a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? ''))
       : list;
-  }, [feed, q, regions, source, minScore, days, sort, showDismissed, dismissed]);
+  }, [feed, q, regions, source, minScore, days, sort, showDismissed, dismissed, elig]);
 
   const counts = useMemo(() => {
     const c: Record<Region, number> = { india: 0, remote: 0, abroad: 0 };
-    (feed?.jobs ?? []).forEach((j) => { if (!dismissed.has(j.id)) c[j.region] += 1; });
+    (feed?.jobs ?? []).forEach((j) => {
+      const e = j.eligibility ?? 'check';
+      const passes = elig === 'all' || (elig === 'eligible' ? e === 'eligible' : e !== 'ineligible');
+      if (!dismissed.has(j.id) && passes) c[j.region] += 1;
+    });
+    return c;
+  }, [feed, dismissed, elig]);
+
+  const eligCounts = useMemo(() => {
+    const c: Record<Eligibility, number> = { eligible: 0, check: 0, ineligible: 0 };
+    (feed?.jobs ?? []).forEach((j) => { if (!dismissed.has(j.id)) c[j.eligibility ?? 'check'] += 1; });
     return c;
   }, [feed, dismissed]);
 
   const toggleRegion = (r: Region) => setRegions((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
 
   const save = async (p: Posting) => setApps(await saveApplication(appFromPosting(p)));
-  const prepare = async (p: Posting) => {
+  // Prepare opens the Studio; nothing is added to the tracker until you save it there.
+  const prepare = (p: Posting) => {
     const existing = byJob.get(p.id);
-    const app = existing ?? appFromPosting(p);
-    if (!existing) await saveApplication(app);
-    openInStudio(app);
+    if (existing) openInStudio(existing);
+    else openPostingInStudio(p);
   };
   const dismiss = async (id: string, undo = false) => {
     const next = { dismissed: undo ? state.dismissed.filter((x) => x !== id) : [...state.dismissed, id].slice(-2000) };
@@ -105,7 +123,7 @@ export default function JobsPage() {
         <div>
           <h1 className="page-title">Find jobs</h1>
           <p className="page-sub">
-            0-2 year software roles in India, remote roles open to India, and roles abroad that mention visa sponsorship.
+            Software roles matched to your experience: India, remote roles open to India, and roles abroad that mention visa sponsorship.
             {feed && <> Updated {daysAgo(feed.updatedAt)}.</>}
           </p>
         </div>
@@ -152,6 +170,17 @@ export default function JobsPage() {
             <button type="button" aria-pressed={sort === 'match'} onClick={() => setSort('match')}>Best match</button>
             <button type="button" aria-pressed={sort === 'new'} onClick={() => setSort('new')}>Newest</button>
           </div>
+        </div>
+        <div className="row" style={{ marginBottom: 10 }}>
+          <span className="label" style={{ margin: 0 }}>Show</span>
+          <div className="seg" role="group" aria-label="Eligibility">
+            <button type="button" aria-pressed={elig === 'eligible'} onClick={() => setElig('eligible')}>Can apply <span className="num muted">{eligCounts.eligible}</span></button>
+            <button type="button" aria-pressed={elig === 'check'} onClick={() => setElig('check')}>Can apply + check <span className="num muted">{eligCounts.eligible + eligCounts.check}</span></button>
+            <button type="button" aria-pressed={elig === 'all'} onClick={() => setElig('all')}>All <span className="num muted">{eligCounts.eligible + eligCounts.check + eligCounts.ineligible}</span></button>
+          </div>
+          {eligCounts.ineligible > 0 && elig !== 'all' && (
+            <span className="muted small">{eligCounts.ineligible} hidden: ask for more experience, a different graduation batch, or a Master&apos;s</span>
+          )}
         </div>
         <div className="row">
           {(['india', 'remote', 'abroad'] as Region[]).map((r) => (
@@ -211,7 +240,17 @@ export default function JobsPage() {
                       {j.deadline && <span style={{ color: '#f3d394' }}><Icon name="calendar" size={13} />Closes {new Date(j.deadline).toLocaleDateString()}</span>}
                       <span>via {j.sourceLabel}</span>
                     </div>
-                    <div className="job-reasons">{j.reasons.join(' · ')}</div>
+                    <div className="row" style={{ gap: 8, marginBottom: 4 }}>
+                      <span className={`elig ${j.eligibility ?? 'check'}`}><Icon name={ELIG_ICON[j.eligibility ?? 'check']} size={12} /> {ELIG_LABEL[j.eligibility ?? 'check']}</span>
+                      <span className="job-reasons">{j.reasons.join(' · ')}</span>
+                    </div>
+                    {(j.blockers?.length ?? 0) > 0 && (
+                      <ul className="blockers">
+                        {j.blockers.map((b) => (
+                          <li key={b} style={{ color: j.eligibility === 'ineligible' ? '#ffb8b6' : '#f3d394' }}><Icon name="alert" size={13} /> {b}</li>
+                        ))}
+                      </ul>
+                    )}
                     {isOpen && <div className="job-desc">{j.description || 'No description available. Open the posting to read it.'}</div>}
                     <button type="button" className="btn sm ghost" style={{ marginTop: 6, paddingLeft: 0 }} onClick={() => setOpen(isOpen ? null : j.id)} aria-expanded={isOpen}>
                       <Icon name="eye" size={14} /> {isOpen ? 'Hide description' : 'Show description'}

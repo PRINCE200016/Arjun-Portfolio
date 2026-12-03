@@ -175,8 +175,8 @@ export interface InterviewPrep {
   focusAreas: string[];
 }
 
-/** 'saved' is shown as "Apply later". */
-export type ApplicationStatus = 'saved' | 'applied' | 'oa' | 'interview' | 'offer' | 'rejected';
+/** 'saved' is shown as "Apply later"; 'skipped' is "Not applying" (kept for the record, never counted). */
+export type ApplicationStatus = 'saved' | 'applied' | 'oa' | 'interview' | 'offer' | 'rejected' | 'skipped';
 
 export interface Application {
   id: string;
@@ -236,7 +236,14 @@ export interface Posting {
   reasons: string[];
   matched: string[];
   stretch?: boolean;
+  /** Can the candidate apply? 'check' = something important is not stated or is borderline */
+  eligibility: Eligibility;
+  /** Why it is not eligible or needs checking */
+  blockers: string[];
+  gradYears?: number[];
 }
+
+export type Eligibility = 'eligible' | 'check' | 'ineligible';
 
 export interface SourceStatus {
   name: string;
@@ -262,6 +269,8 @@ export interface JobPrefs {
   roleKeywords: string[];
   excludeKeywords: string[];
   maxYears: number;
+  /** Candidate's graduation year, used to reject batch-specific roles */
+  graduationYear: number;
   includeIndia: boolean;
   includeRemote: boolean;
   includeAbroadVisa: boolean;

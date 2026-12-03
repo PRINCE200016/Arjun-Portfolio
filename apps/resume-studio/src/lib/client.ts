@@ -184,8 +184,13 @@ export const STATUS_META: Record<ApplicationStatus, { label: string; color: stri
   interview: { label: 'Interview', color: '#e7b04a' },
   offer: { label: 'Offer', color: '#34c38f' },
   rejected: { label: 'Rejected', color: '#ef6461' },
+  skipped: { label: 'Not applying', color: '#5b6573' },
 };
-export const STATUS_ORDER: ApplicationStatus[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected'];
+export const STATUS_ORDER: ApplicationStatus[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected', 'skipped'];
+
+/** Applications that were actually sent (declined or apply-later ones are not counted). */
+export const wasApplied = (a: Application) =>
+  Boolean(a.appliedAt) || ['applied', 'oa', 'interview', 'offer'].includes(a.status);
 
 const addDays = (iso: string, days: number) => new Date(new Date(iso).getTime() + days * 864e5).toISOString();
 
@@ -213,6 +218,25 @@ export function appFromPosting(p: Posting): Application {
 
 export function postingText(p: Posting): string {
   return `Job title: ${p.title}\nCompany: ${p.company}\nLocation: ${p.location}\n\n${p.description}`;
+}
+
+/** Job details carried into the Studio so "Save to tracker" creates a complete entry. */
+export interface JobMeta {
+  jobId?: string;
+  location?: string;
+  region?: Application['region'];
+  source?: string;
+  deadline?: string;
+}
+
+/** Opens a feed posting in the Studio WITHOUT adding it to the tracker; the Studio analyzes it automatically. */
+export function openPostingInStudio(p: Posting) {
+  saveDraft({
+    url: p.url, jobText: postingText(p), analysis: null, fit: null, resume: null, ats: null, notes: [], cover: '', coverNotes: [],
+    outreach: null, interview: null, autoAnalyze: true,
+    jobMeta: { jobId: p.id, location: p.location, region: p.region, source: `Job feed (${p.sourceLabel})`, deadline: p.deadline } satisfies JobMeta,
+  });
+  window.location.href = '/studio';
 }
 
 /** Loads a job into the Studio and opens it; the Studio analyzes it automatically. */

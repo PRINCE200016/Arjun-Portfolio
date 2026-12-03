@@ -21,7 +21,10 @@ async function getJson<T>(url: string): Promise<T> {
   }
 }
 
-type Draft = Omit<Posting, 'score' | 'reasons' | 'matched' | 'minYears' | 'stretch' | 'region' | 'visa'> & { visa?: boolean | null };
+type Draft = Omit<Posting, 'score' | 'reasons' | 'matched' | 'minYears' | 'stretch' | 'region' | 'visa' | 'eligibility' | 'blockers' | 'gradYears'> & { visa?: boolean | null };
+
+/** Preferences plus the candidate's real experience, passed through every source. */
+export type RunPrefs = JobPrefs & { candidateYears?: number };
 
 function tooOld(date: string | undefined, prefs: JobPrefs): boolean {
   if (!date) return false;
@@ -39,7 +42,7 @@ export function finalize(d: Draft, prefs: JobPrefs, checkAge = true): Posting | 
   if (region === 'remote' && !prefs.includeRemote) return null;
   if (region === 'abroad' && !(prefs.includeAbroadVisa && visa === true)) return null;
   if (!region) return null;
-  return scorePosting({ ...d, region, visa, description: d.description.slice(0, DESC_LIMIT) }, prefs);
+  return scorePosting({ ...d, region, visa, description: d.description.slice(0, DESC_LIMIT) }, prefs, (prefs as RunPrefs).candidateYears ?? 0);
 }
 
 interface Result { status: SourceStatus; jobs: Posting[] }
@@ -222,7 +225,7 @@ async function limited<T>(tasks: (() => Promise<T>)[], size: number): Promise<T[
   return out;
 }
 
-export async function fetchAllJobs(prefs: JobPrefs): Promise<{ jobs: Posting[]; sources: SourceStatus[] }> {
+export async function fetchAllJobs(prefs: RunPrefs): Promise<{ jobs: Posting[]; sources: SourceStatus[] }> {
   const tasks: (() => Promise<Result>)[] = [];
   for (const c of prefs.watchlist) {
     const fn = c.ats === 'greenhouse' ? greenhouse : c.ats === 'lever' ? lever : ashby;
@@ -243,8 +246,9 @@ export async function fetchAllJobs(prefs: JobPrefs): Promise<{ jobs: Posting[]; 
     const prev = byKey.get(key);
     if (!prev || job.score > prev.score) byKey.set(key, job);
   }
+  const rank = { eligible: 0, check: 1, ineligible: 2 } as const;
   const jobs = [...byKey.values()]
-    .sort((a, b) => b.score - a.score || (b.postedAt ?? '').localeCompare(a.postedAt ?? ''))
+    .sort((a, b) => rank[a.eligibility] - rank[b.eligibility] || b.score - a.score || (b.postedAt ?? '').localeCompare(a.postedAt ?? ''))
     .slice(0, 220)
     .map((j) => ({ ...j, description: j.description.slice(0, 3500) }));
   return { jobs, sources: results.map((r) => r.status) };

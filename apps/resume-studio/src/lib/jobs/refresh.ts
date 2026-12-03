@@ -1,4 +1,5 @@
 import { fetchAllJobs } from './sources';
+import { buildBaseProfile, yearsOfExperience } from '../profile';
 import { withDefaults } from './prefs';
 import { cloudStoreEnabled, readKey, writeKey } from '../store';
 import type { FeedData, JobPrefs, Posting } from '../types';
@@ -17,7 +18,8 @@ export async function loadPrefs(clientPrefs?: unknown): Promise<JobPrefs> {
 
 /** Fetches every source, marks postings that are new since the last run, and saves the feed when cloud storage is on. */
 export async function refreshFeed(prefs: JobPrefs, previous?: FeedData | null): Promise<{ feed: FeedData; newJobs: Posting[] }> {
-  const { jobs, sources } = await fetchAllJobs(prefs);
+  const candidateYears = yearsOfExperience(buildBaseProfile());
+  const { jobs, sources } = await fetchAllJobs({ ...prefs, candidateYears });
   const seen = new Set((previous?.jobs ?? []).map((j) => j.id));
   const newJobs = previous ? jobs.filter((j) => !seen.has(j.id)) : [];
   const feed: FeedData = { updatedAt: new Date().toISOString(), jobs, sources };

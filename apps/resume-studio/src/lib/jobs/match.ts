@@ -1,5 +1,6 @@
-// Decides whether a posting fits (role, location, visa, experience) and scores it against the profile.
-import type { JobPrefs, Posting, Region } from '../types';
+// Decides whether a posting fits (role, location, visa, experience, graduation batch, degree)
+// and scores it against the profile.
+import type { Eligibility, JobPrefs, Posting, Region } from '../types';
 
 const INDIA_RE =
   /\b(india|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|mumbai|chennai|delhi|ncr|kolkata|ahmedabad|jaipur|kochi|indore|bhopal|chandigarh|coimbatore|thiruvananthapuram|trivandrum|mysore|mysuru|nagpur|lucknow)\b/i;
@@ -16,20 +17,65 @@ export function detectVisa(text: string): boolean | null {
   return null;
 }
 
-/** Minimum years asked for, from sentences that talk about experience. */
-export function detectMinYears(text: string): number | null {
+const WORD_NUM: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+};
+
+/**
+ * Minimum years of experience asked for. Looks at every "N years", "N+ yrs", "N-M years", "three (3) years"
+ * that sits next to words about experience or work, and returns the highest lower bound.
+ */
+export function detectMinYears(raw: string): number | null {
+  const text = raw
+    .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b\s*(\(\s*\d+\s*\))?/gi, (_m, w: string) => ` ${WORD_NUM[w.toLowerCase()]} `)
+    .replace(/\s+/g, ' ');
+  const re = /(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)['’]?/gi;
   const found: number[] = [];
-  const sentences = text.split(/(?<=[.!?\n•])\s+/);
-  for (const s of sentences) {
-    if (!/experience|exp\b/i.test(s)) continue;
-    const re = /(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)/gi;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(s))) {
-      const lo = Number(m[1]);
-      if (lo <= 15) found.push(lo);
-    }
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const lo = Number(m[1]);
+    if (lo > 15) continue;
+    const before = text.slice(Math.max(0, m.index - 60), m.index).toLowerCase();
+    const after = text.slice(re.lastIndex, re.lastIndex + 70).toLowerCase();
+    if (/^\s*(old|of age)|history|in business|since|founded|anniversary|warranty|contract|tenure|vesting/.test(after)) continue;
+    const aboutExperience =
+      /experien|\bexp\b|relevant|professional|industry|hands[\s-]?on|working|\bwork\b|in (software|backend|back-end|java|development|engineering|building|programming|coding|a |the )|of (software|backend|java|development|engineering|programming|coding|building|designing)/.test(after) ||
+      /experien|\bexp\b|minimum|at least|atleast|requires?|must have/.test(before);
+    if (aboutExperience) found.push(lo);
   }
   return found.length ? Math.max(...found) : null;
+}
+
+/** Graduation batches the posting is limited to, e.g. "2026/2027 graduates" -> [2026, 2027]. */
+export function detectGradYears(title: string, text: string): number[] {
+  const years = new Set<number>();
+  const grab = (s: string) => (s.match(/20[1-3]\d/g) ?? []).forEach((y) => years.add(Number(y)));
+  const LIST = '(20[1-3]\\d(?:\\s*(?:,|\\/|&|and|or|-|–)\\s*20[1-3]\\d)*)';
+  const KEY = '(batch(?:es)?|class of|graduat\\w*|grads?\\b|pass(?:ing)?[\\s-]?out|passouts?|freshers?|degree completion|graduation year)';
+  const a = new RegExp(`${KEY}[^.\\n]{0,30}?${LIST}`, 'gi');
+  const b = new RegExp(`${LIST}\\s*(?:-\\s*)?(batch(?:es)?|grads?\\b|graduates?|graduating|pass[\\s-]?outs?|passouts?|freshers?)`, 'gi');
+  for (const re of [a, b]) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text))) grab(m[0]);
+  }
+  // "Software Engineer - 2027 Grad", "New Grad 2026"
+  if (/grad|batch|class|campus|university|early career/i.test(title)) grab(title);
+  return [...years].filter((y) => y >= 2018 && y <= 2035).sort();
+}
+
+const STUDENT_ONLY =
+  /(currently\s+(enrolled|pursuing)|pursuing\s+(a|an|your)?\s*(bachelor|master|degree|b\.?\s?tech|b\.?e\b)|final[\s-]year\s+students?|penultimate[\s-]year|must\s+be\s+(a\s+)?(current\s+)?student|enrolled\s+in\s+(a|an)\s+(bachelor|master|university|degree|undergraduate)|returning\s+to\s+(school|university))/i;
+
+function degreeCheck(text: string): { block?: string; check?: string } {
+  const t = text.toLowerCase();
+  const bachelorOk = /bachelor|b\.?\s?sc|\bbca\b|any (graduate|degree)|graduate degree|equivalent|related field|similar field|or (higher|above)|undergraduate/.test(t);
+  if (/(master'?s|m\.?\s?tech|\bm\.?s\.?\b|ph\.?\s?d)[^.\n]{0,40}(required|mandatory|must)/.test(t) && !bachelorOk) {
+    return { block: "Requires a Master's or PhD" };
+  }
+  // "B.E." needs its dot (plain "be" is an English word); uppercase "BE" only next to a degree hint.
+  const mentionsBTech = /\bb\.\s?e\.?(?=[\s/,)]|$)|\bb\.?\s?tech\b/i.test(text) || /\bBE\b(?=\s*(\/|in\b|\(|degree|-))/.test(text);
+  if (mentionsBTech && !bachelorOk) return { check: 'Mentions B.E./B.Tech only; confirm a B.Sc. is accepted' };
+  return {};
 }
 
 export function classifyRegion(location: string, remote: boolean): { region: Region | null; remoteOk: boolean } {
@@ -50,6 +96,8 @@ export function titleFits(title: string, prefs: JobPrefs): boolean {
   if (!/engineer|developer|\bsde\b|programmer|technical staff|\bmts\b/.test(t)) return false;
   return prefs.roleKeywords.some((k) => t.includes(k.toLowerCase()));
 }
+
+const ENTRY_TITLE = /new grad|graduate|entry|junior|\bjr\b|associate|engineer\s*(i|1)\b|\bsde[\s-]?(1|i)\b|early career|fresher|campus|trainee|apprentice/i;
 
 // Skills from the profile that recruiters search for, with weights.
 const SKILLS: [string, RegExp, number][] = [
@@ -72,29 +120,58 @@ const SKILLS: [string, RegExp, number][] = [
   ['AI/LLM', /\bllm\b|generative ai|gen ai|openai|gemini/i, 2],
 ];
 
-export function scorePosting(
-  p: Omit<Posting, 'score' | 'reasons' | 'matched' | 'minYears' | 'stretch'> & { minYears?: number | null },
-  prefs: JobPrefs
-): Posting | null {
+type ScoreInput = Omit<Posting, 'score' | 'reasons' | 'matched' | 'minYears' | 'stretch' | 'eligibility' | 'blockers' | 'gradYears'> & {
+  minYears?: number | null;
+};
+
+/** candidateYears: the candidate's real professional experience in years (e.g. 0.4). */
+export function scorePosting(p: ScoreInput, prefs: JobPrefs, candidateYears: number): Posting {
   const text = `${p.title}\n${p.description}`;
   const minYears = p.minYears ?? detectMinYears(p.description);
-  let stretch = false;
-  if (minYears != null && minYears > prefs.maxYears) {
-    if (minYears > prefs.maxYears + 1) return null;
-    stretch = true;
-  }
-  if (/\bii\b|\b2\b(?=\s*$)/i.test(p.title)) stretch = true; // "Engineer II" usually asks for 2-4 years
+  const gradYears = detectGradYears(p.title, p.description);
+  const blockers: string[] = [];
+  const checks: string[] = [];
+  const entryTitle = ENTRY_TITLE.test(p.title) || /new grad|entry[\s-]level|fresher|freshers|0\s*-\s*[12]\s*years|recent graduate/i.test(p.description);
+  const exp = candidateYears < 1 ? `about ${Math.max(1, Math.round(candidateYears * 12))} months` : `${candidateYears} years`;
 
+  // Experience: eligible up to maxYears, one more year is a stretch, beyond that is not eligible.
+  let stretch = false;
+  if (minYears != null) {
+    if (minYears > prefs.maxYears + 1) blockers.push(`Asks ${minYears}+ years of experience (you have ${exp})`);
+    else if (minYears > prefs.maxYears) {
+      stretch = true;
+      checks.push(`Asks ${minYears}+ years; you have ${exp} plus strong projects (stretch)`);
+    }
+  } else if (!entryTitle) {
+    checks.push('Experience not stated; check the posting');
+  }
+  if (/\bii\b|\b2\b(?=\s*$)/i.test(p.title) && minYears == null) {
+    stretch = true;
+    checks.push('Level II role usually wants about 2+ years');
+  }
+
+  // Graduation batch
+  if (gradYears.length && !gradYears.includes(prefs.graduationYear)) {
+    blockers.push(`Only for ${gradYears.join('/')} graduates (you graduated in ${prefs.graduationYear})`);
+  } else if (!gradYears.includes(prefs.graduationYear) && STUDENT_ONLY.test(p.description)) {
+    blockers.push('Only for current students');
+  }
+
+  // Degree
+  const deg = degreeCheck(p.description);
+  if (deg.block) blockers.push(deg.block);
+  if (deg.check) checks.push(deg.check);
+
+  const eligibility: Eligibility = blockers.length ? 'ineligible' : checks.length ? 'check' : 'eligible';
+
+  // Score
   const reasons: string[] = [];
   const matched: string[] = [];
   let score = 40;
   const t = p.title.toLowerCase();
-
   if (/java|backend|back-end|back end|full[\s-]?stack|spring/.test(t)) { score += 14; reasons.push('Backend / Java role'); }
   else if (/software (engineer|developer)|\bsde\b|developer/.test(t)) { score += 8; reasons.push('Software engineering role'); }
-  if (/new grad|graduate|entry|junior|\bjr\b|associate|engineer i\b|\bsde[\s-]?1\b|\bsde i\b|early career|fresher|campus/i.test(text)) {
-    score += 12; reasons.push('Entry level / new grad');
-  }
+  if (entryTitle) { score += 12; reasons.push('Entry level / new grad'); }
 
   let skillPoints = 0;
   for (const [name, re, w] of SKILLS) {
@@ -102,11 +179,16 @@ export function scorePosting(
   }
   score += Math.min(32, skillPoints);
   if (matched.length) reasons.push(`Matches ${matched.slice(0, 5).join(', ')}`);
-
-  if (minYears != null) reasons.push(minYears === 0 ? 'No experience required' : `Asks ${minYears}+ years`);
-  if (stretch) { score -= 15; reasons.push('Stretch: may want more experience'); }
+  if (minYears != null && minYears <= prefs.maxYears) reasons.push(minYears === 0 ? 'No experience required' : `Asks ${minYears} year${minYears === 1 ? '' : 's'}`);
+  if (gradYears.includes(prefs.graduationYear)) { score += 6; reasons.push(`Open to ${prefs.graduationYear} graduates`); }
   if (p.visa === true) reasons.push('Visa sponsorship mentioned');
   if (p.postedAt && Date.now() - new Date(p.postedAt).getTime() < 3 * 864e5) { score += 3; reasons.push('Posted in the last 3 days'); }
+  if (stretch) score -= 12;
+  if (eligibility === 'check' && !stretch) score -= 4;
+  if (eligibility === 'ineligible') score = Math.min(score, 35);
 
-  return { ...p, minYears, stretch, score: Math.max(1, Math.min(99, Math.round(score))), reasons, matched };
+  return {
+    ...p, minYears, stretch, gradYears, eligibility, blockers: [...blockers, ...checks],
+    score: Math.max(1, Math.min(99, Math.round(score))), reasons, matched,
+  };
 }

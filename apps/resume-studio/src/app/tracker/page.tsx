@@ -3,11 +3,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import {
-  daysAgo, loadApplications, openInStudio, STATUS_META, STATUS_ORDER, storageMode, storeSet, uid, withStatus,
+  daysAgo, loadApplications, openInStudio, STATUS_META, STATUS_ORDER, storageMode, storeSet, uid, wasApplied, withStatus,
 } from '@/lib/client';
 import type { Application, ApplicationStatus } from '@/lib/types';
 
 type View = 'board' | 'table';
+
+interface UrlFilter { status?: ApplicationStatus[]; filter?: string; week?: string; source?: string }
+
+const RESPONDED: ApplicationStatus[] = ['oa', 'interview', 'offer'];
+const PRESET: Record<string, { label: string; test: (a: Application) => boolean }> = {
+  applied: { label: 'Applied', test: wasApplied },
+  responded: { label: 'Replied with a test, interview or offer', test: (a) => wasApplied(a) && (RESPONDED.includes(a.status) || (a.history ?? []).some((h) => RESPONDED.includes(h.status))) },
+  interviews: { label: 'Reached interview', test: (a) => a.status === 'interview' || a.status === 'offer' || (a.history ?? []).some((h) => h.status === 'interview') },
+  followup: { label: 'Follow-up due', test: (a) => a.status === 'applied' && Boolean(a.followUpAt) && new Date(a.followUpAt!).getTime() <= Date.now() },
+  deadlines: { label: 'Deadline in the next 7 days', test: (a) => a.status === 'saved' && Boolean(a.deadline) && new Date(a.deadline!).getTime() - Date.now() < 7 * 864e5 && new Date(a.deadline!).getTime() >= Date.now() - 864e5 },
+};
+
+function describe(f: UrlFilter): string {
+  const parts: string[] = [];
+  if (f.status?.length) parts.push(f.status.map((s) => STATUS_META[s]?.label ?? s).join(' or '));
+  if (f.filter && PRESET[f.filter]) parts.push(PRESET[f.filter].label);
+  if (f.week) parts.push(`Applied in the week of ${new Date(`${f.week}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`);
+  if (f.source) parts.push(`Source: ${f.source}`);
+  return parts.join(' · ');
+}
 
 const toDateInput = (iso?: string) => (iso ? new Date(iso).toISOString().slice(0, 10) : '');
 const fromDateInput = (v: string) => (v ? new Date(`${v}T09:00:00`).toISOString() : undefined);
@@ -29,14 +49,26 @@ export default function Tracker() {
   const [overCol, setOverCol] = useState<ApplicationStatus | null>(null);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('');
+  const [urlFilter, setUrlFilter] = useState<UrlFilter | null>(null);
 
   useEffect(() => {
     loadApplications()
       .then((list) => {
         setApps(list);
         setMode(storageMode());
-        const want = new URLSearchParams(window.location.search).get('open');
+        const params = new URLSearchParams(window.location.search);
+        const want = params.get('open');
         if (want && list.some((a) => a.id === want)) setOpenId(want);
+        const f: UrlFilter = {
+          status: params.get('status')?.split(',').filter((x): x is ApplicationStatus => (STATUS_ORDER as string[]).includes(x)),
+          filter: params.get('filter') ?? undefined,
+          week: params.get('week') ?? undefined,
+          source: params.get('source') ?? undefined,
+        };
+        if (f.status?.length || f.filter || f.week || f.source) {
+          setUrlFilter(f);
+          setView('table');
+        }
       })
       .catch((e) => setError((e as Error).message));
   }, []);
@@ -96,8 +128,21 @@ export default function Tracker() {
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return (apps ?? []).filter((a) => !needle || `${a.title} ${a.company} ${a.location ?? ''} ${a.notes}`.toLowerCase().includes(needle));
-  }, [apps, q]);
+    const f = urlFilter;
+    const weekFrom = f?.week ? new Date(`${f.week}T00:00:00`).getTime() : 0;
+    return (apps ?? []).filter((a) => {
+      if (needle && !`${a.title} ${a.company} ${a.location ?? ''} ${a.notes}`.toLowerCase().includes(needle)) return false;
+      if (!f) return true;
+      if (f.status?.length && !f.status.includes(a.status)) return false;
+      if (f.filter && PRESET[f.filter] && !PRESET[f.filter].test(a)) return false;
+      if (f.week) {
+        const t = a.appliedAt ? new Date(a.appliedAt).getTime() : NaN;
+        if (!(t >= weekFrom && t < weekFrom + 7 * 864e5)) return false;
+      }
+      if (f.source && (a.source ?? 'Other').replace(/ (.*)$/, '') !== f.source) return false;
+      return true;
+    });
+  }, [apps, q, urlFilter]);
 
   const open = apps?.find((a) => a.id === openId) ?? null;
 
@@ -140,6 +185,15 @@ export default function Tracker() {
           <input type="file" accept="application/json" hidden onChange={(e) => importJson(e.target.files?.[0])} />
         </label>
       </div>
+
+      {urlFilter && (
+        <div className="filter-bar" role="status">
+          <span className="chip accent"><Icon name="filter" size={13} /> {describe(urlFilter)} · {filtered.length}</span>
+          <button type="button" className="btn sm ghost" onClick={() => { setUrlFilter(null); window.history.replaceState(null, '', '/tracker'); }}>
+            <Icon name="x" size={13} /> Clear filter
+          </button>
+        </div>
+      )}
 
       {apps === null ? (
         <p className="muted">Loading…</p>
@@ -298,6 +352,7 @@ export default function Tracker() {
               </button>
               {open.url && <a className="btn" href={open.url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} /> Job post</a>}
               {open.status === 'saved' && <button type="button" className="btn" onClick={() => setStatus(open.id, 'applied')}><Icon name="check" size={15} /> Mark applied</button>}
+              {open.status === 'saved' && <button type="button" className="btn ghost" onClick={() => setStatus(open.id, 'skipped')}>Not applying</button>}
               <span className="spacer" />
               <button type="button" className="btn ghost danger" onClick={() => remove(open.id)}><Icon name="trash" size={15} /> Delete</button>
             </div>
