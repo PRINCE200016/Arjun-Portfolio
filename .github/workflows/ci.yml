@@ -1,0 +1,59 @@
+name: Build check
+
+# Builds both apps the same way Vercel does, so a broken build shows up here
+# (on every push and pull request) instead of as a failed deployment.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portfolio:
+    name: Portfolio (repo root)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Puppeteer is only used by local scripts; skip its ~150 MB browser download.
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+
+  resume-studio:
+    name: Resume Studio (apps/resume-studio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/resume-studio
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/resume-studio/package-lock.json
+      # Only this app's dependencies are installed, exactly like Vercel with
+      # Root Directory = apps/resume-studio. Nothing from the repo root is available.
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
