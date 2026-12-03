@@ -1,6 +1,6 @@
 'use client';
 
-import type { Application, ProfileOverrides } from './types';
+import type { Application, ApplicationStatus, FeedData, JobPrefs, JobState, Posting, ProfileOverrides } from './types';
 
 export async function api<T>(path: string, body?: unknown, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -23,7 +23,7 @@ export async function api<T>(path: string, body?: unknown, init?: RequestInit): 
 }
 
 // ─── Storage: cloud (Upstash) when configured, otherwise this browser ───
-type Key = 'applications' | 'overrides';
+type Key = 'applications' | 'overrides' | 'feed' | 'prefs' | 'jobstate';
 let cloud: boolean | null = null;
 
 function localGet<T>(key: Key): T | null {
@@ -47,10 +47,13 @@ export async function storeGet<T>(key: Key): Promise<T | null> {
   if (cloud !== false) {
     try {
       const res = await fetch(`/api/store/${key}`, { cache: 'no-store' });
-      if (res.status === 501) cloud = false;
-      else if (res.ok) {
-        cloud = true;
-        return ((await res.json()) as { value: T | null }).value;
+      if (res.ok) {
+        const data = (await res.json()) as { value: T | null; cloud?: boolean };
+        if (data.cloud === false) cloud = false;
+        else {
+          cloud = true;
+          return data.value;
+        }
       }
     } catch {
       /* fall back to the browser */
@@ -68,8 +71,9 @@ export async function storeSet(key: Key, value: unknown): Promise<void> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value }),
     });
-    if (res.status === 501) cloud = false;
-    else if (!res.ok) throw new Error('Could not save to cloud storage.');
+    if (!res.ok) throw new Error('Could not save to cloud storage.');
+    const data = (await res.json().catch(() => ({}))) as { cloud?: boolean };
+    if (data.cloud === false) cloud = false;
   } catch (e) {
     if (cloud) throw e;
   }
@@ -162,4 +166,67 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// ─── Job feed, preferences and dismissed jobs ───────────────────────
+export const loadFeed = async () => storeGet<FeedData>('feed');
+export const saveFeed = (feed: FeedData) => storeSet('feed', feed);
+export const loadPrefs = async () => storeGet<Partial<JobPrefs>>('prefs');
+export const savePrefs = (prefs: JobPrefs) => storeSet('prefs', prefs);
+export const loadJobState = async (): Promise<JobState> => (await storeGet<JobState>('jobstate')) ?? { dismissed: [] };
+export const saveJobState = (s: JobState) => storeSet('jobstate', s);
+
+// ─── Application helpers ────────────────────────────────────────────
+export const STATUS_META: Record<ApplicationStatus, { label: string; color: string }> = {
+  saved: { label: 'Apply later', color: '#8794a1' },
+  applied: { label: 'Applied', color: '#5aa9ff' },
+  oa: { label: 'Online test', color: '#a78bfa' },
+  interview: { label: 'Interview', color: '#e7b04a' },
+  offer: { label: 'Offer', color: '#34c38f' },
+  rejected: { label: 'Rejected', color: '#ef6461' },
+};
+export const STATUS_ORDER: ApplicationStatus[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected'];
+
+const addDays = (iso: string, days: number) => new Date(new Date(iso).getTime() + days * 864e5).toISOString();
+
+/** Returns the application with a new status, its history entry, and applied/follow-up dates. */
+export function withStatus(app: Application, status: ApplicationStatus): Application {
+  if (app.status === status) return app;
+  const now = new Date().toISOString();
+  const next: Application = { ...app, status, updatedAt: now, history: [...(app.history ?? []), { status, at: now }] };
+  if (status === 'applied' && !app.appliedAt) {
+    next.appliedAt = now;
+    next.followUpAt = addDays(now, 7);
+  }
+  if (status !== 'applied') next.followUpAt = status === 'saved' ? app.followUpAt : undefined;
+  return next;
+}
+
+export function appFromPosting(p: Posting): Application {
+  const now = new Date().toISOString();
+  return {
+    id: uid(), createdAt: now, updatedAt: now, company: p.company, title: p.title, url: p.url, status: 'saved', notes: '',
+    jobId: p.id, location: p.location, region: p.region, source: `Job feed (${p.sourceLabel})`, deadline: p.deadline,
+    jobText: postingText(p), history: [{ status: 'saved', at: now }], priority: p.score >= 75 ? 'high' : 'normal',
+  };
+}
+
+export function postingText(p: Posting): string {
+  return `Job title: ${p.title}\nCompany: ${p.company}\nLocation: ${p.location}\n\n${p.description}`;
+}
+
+/** Loads a job into the Studio and opens it; the Studio analyzes it automatically. */
+export function openInStudio(app: Application) {
+  saveDraft({
+    appId: app.id, url: app.url ?? '', jobText: app.jobText, analysis: app.analysis ?? null, fit: app.fit ?? null,
+    resume: app.resume ?? null, ats: null, notes: [], cover: app.coverLetter ?? '', coverNotes: [],
+    outreach: app.outreach ?? null, interview: app.interview ?? null, autoAnalyze: !app.analysis,
+  });
+  window.location.href = '/studio';
+}
+
+export function daysAgo(iso?: string): string {
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
+  return d <= 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`;
 }

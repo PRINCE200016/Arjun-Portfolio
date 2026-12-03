@@ -10,7 +10,7 @@ function keyOf(raw: string): StoreKey | null {
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string }> }) {
   const key = keyOf((await params).key);
   if (!key) return NextResponse.json({ error: 'Unknown key' }, { status: 404 });
-  if (!cloudStoreEnabled()) return NextResponse.json({ error: 'Cloud storage is not configured' }, { status: 501 });
+  if (!cloudStoreEnabled()) return NextResponse.json({ cloud: false, value: null });
   try {
     return NextResponse.json({ value: await readKey(key) });
   } catch (e) {
@@ -21,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
 export async function PUT(req: Request, { params }: { params: Promise<{ key: string }> }) {
   const key = keyOf((await params).key);
   if (!key) return NextResponse.json({ error: 'Unknown key' }, { status: 404 });
-  if (!cloudStoreEnabled()) return NextResponse.json({ error: 'Cloud storage is not configured' }, { status: 501 });
+  if (!cloudStoreEnabled()) return NextResponse.json({ cloud: false, value: null });
   try {
     const { value } = (await req.json()) as { value: unknown };
     if (JSON.stringify(value ?? null).length > 900_000) {

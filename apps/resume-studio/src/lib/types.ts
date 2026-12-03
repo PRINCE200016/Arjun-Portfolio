@@ -175,6 +175,7 @@ export interface InterviewPrep {
   focusAreas: string[];
 }
 
+/** 'saved' is shown as "Apply later". */
 export type ApplicationStatus = 'saved' | 'applied' | 'oa' | 'interview' | 'offer' | 'rejected';
 
 export interface Application {
@@ -186,6 +187,19 @@ export interface Application {
   url?: string;
   status: ApplicationStatus;
   notes: string;
+  /** Feed posting this came from, if any */
+  jobId?: string;
+  location?: string;
+  region?: Region;
+  source?: string; // e.g. "Job feed", "LinkedIn", "Referral", "Company site"
+  deadline?: string; // ISO date
+  appliedAt?: string;
+  followUpAt?: string;
+  history?: { status: ApplicationStatus; at: string }[];
+  contact?: { name?: string; email?: string; link?: string };
+  salary?: string;
+  referral?: boolean;
+  priority?: 'high' | 'normal' | 'low';
   verdict?: Verdict;
   atsScore?: number;
   jobText: string;
@@ -195,4 +209,70 @@ export interface Application {
   coverLetter?: string;
   outreach?: Outreach;
   interview?: InterviewPrep;
+}
+
+// ─── Job feed ───────────────────────────────────────────────────────
+
+export type Region = 'india' | 'remote' | 'abroad';
+export type JobSource = 'greenhouse' | 'lever' | 'ashby' | 'adzuna' | 'remotive' | 'arbeitnow';
+
+export interface Posting {
+  id: string; // `${source}:${externalId}`
+  source: JobSource;
+  sourceLabel: string; // shown to the user, e.g. "Greenhouse", "Remotive"
+  company: string;
+  title: string;
+  location: string;
+  region: Region;
+  remote: boolean;
+  /** true = sponsorship mentioned, false = explicitly not offered, null = not stated */
+  visa: boolean | null;
+  url: string;
+  postedAt?: string;
+  deadline?: string;
+  description: string;
+  minYears: number | null;
+  score: number;
+  reasons: string[];
+  matched: string[];
+  stretch?: boolean;
+}
+
+export interface SourceStatus {
+  name: string;
+  ok: boolean;
+  fetched: number;
+  kept: number;
+  error?: string;
+}
+
+export interface FeedData {
+  updatedAt: string;
+  jobs: Posting[];
+  sources: SourceStatus[];
+}
+
+export interface WatchCompany {
+  ats: 'greenhouse' | 'lever' | 'ashby';
+  slug: string;
+  name: string;
+}
+
+export interface JobPrefs {
+  roleKeywords: string[];
+  excludeKeywords: string[];
+  maxYears: number;
+  includeIndia: boolean;
+  includeRemote: boolean;
+  includeAbroadVisa: boolean;
+  maxAgeDays: number;
+  adzunaCountries: string[];
+  useRemotive: boolean;
+  useArbeitnow: boolean;
+  watchlist: WatchCompany[];
+  digestEmail?: string;
+}
+
+export interface JobState {
+  dismissed: string[];
 }

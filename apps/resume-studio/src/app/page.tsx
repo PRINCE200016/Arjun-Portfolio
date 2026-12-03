@@ -1,438 +1,220 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import ResumeView from '@/components/ResumeView';
-import Extras from '@/components/Extras';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import Icon from '@/components/Icon';
+import ScoreBadge from '@/components/ScoreBadge';
 import {
-  api, clearDraft, fileSafe, loadApplications, loadDraft, loadOverrides, printElement, saveApplication, saveDraft, uid,
+  appFromPosting, daysAgo, loadApplications, loadFeed, loadJobState, openInStudio, saveApplication, STATUS_META, STATUS_ORDER,
 } from '@/lib/client';
-import type {
-  Application, AtsReport, FitReport, InterviewPrep, JobAnalysis, Outreach, ProfileOverrides, ResumeData, ValidationNote,
-} from '@/lib/types';
+import type { Application, FeedData, JobState, Posting } from '@/lib/types';
 
-type Mode = 'url' | 'text' | 'file';
-type Busy = 'extract' | 'analyze' | 'tailor' | 'cover' | 'outreach' | 'interview' | 'save' | null;
+const WEEK = 7 * 864e5;
 
-interface Draft {
-  appId?: string;
-  url: string;
-  jobText: string;
-  source?: string;
-  analysis: JobAnalysis | null;
-  fit: FitReport | null;
-  resume: ResumeData | null;
-  ats: AtsReport | null;
-  notes: ValidationNote[];
-  cover: string;
-  coverNotes: ValidationNote[];
-  outreach: Outreach | null;
-  interview: InterviewPrep | null;
+function weekStart(d: Date) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // Monday
+  return x;
 }
 
-const EMPTY: Draft = {
-  url: '', jobText: '', analysis: null, fit: null, resume: null, ats: null, notes: [],
-  cover: '', coverNotes: [], outreach: null, interview: null,
-};
-
-const VERDICT_LABEL = { apply: 'APPLY', maybe: 'MAYBE', skip: 'SKIP' } as const;
-
-export default function Studio() {
-  const [d, setD] = useState<Draft>(EMPTY);
-  const [mode, setMode] = useState<Mode>('url');
-  const [file, setFile] = useState<File | null>(null);
-  const [over, setOver] = useState(false);
-  const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState('');
-  const [needsManual, setNeedsManual] = useState(false);
-  const [saved, setSaved] = useState('');
-  const [fits, setFits] = useState(true);
-  const [overrides, setOverrides] = useState<ProfileOverrides>({});
-  const [status, setStatus] = useState<{ ai: boolean; cloud: boolean } | null>(null);
-  const resumeRef = useRef<HTMLDivElement>(null);
-  const loaded = useRef(false);
+export default function Dashboard() {
+  const [apps, setApps] = useState<Application[] | null>(null);
+  const [feed, setFeed] = useState<FeedData | null>(null);
+  const [state, setState] = useState<JobState>({ dismissed: [] });
 
   useEffect(() => {
-    const draft = loadDraft<Draft>();
-    if (draft) setD({ ...EMPTY, ...draft });
-    loaded.current = true;
-    loadOverrides().then(setOverrides).catch(() => {});
-    api<{ aiConfigured: boolean; cloudStore: boolean }>('/api/profile')
-      .then((r) => setStatus({ ai: r.aiConfigured, cloud: r.cloudStore }))
-      .catch(() => {});
+    loadApplications().then(setApps).catch(() => setApps([]));
+    loadFeed().then(setFeed).catch(() => {});
+    loadJobState().then(setState).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (loaded.current) saveDraft(d);
-  }, [d]);
+  const s = useMemo(() => {
+    const list = apps ?? [];
+    const now = Date.now();
+    const applied = list.filter((a) => a.status !== 'saved');
+    const thisWeek = applied.filter((a) => a.appliedAt && now - new Date(a.appliedAt).getTime() < WEEK).length;
+    const responded = applied.filter((a) => ['oa', 'interview', 'offer'].includes(a.status) || (a.history ?? []).some((h) => ['oa', 'interview', 'offer'].includes(h.status))).length;
+    const interviews = list.filter((a) => a.status === 'interview' || a.status === 'offer' || (a.history ?? []).some((h) => h.status === 'interview')).length;
+    const offers = list.filter((a) => a.status === 'offer').length;
+    const later = list.filter((a) => a.status === 'saved');
 
-  const patch = (p: Partial<Draft>) => setD((prev) => ({ ...prev, ...p }));
+    const followUps = list.filter((a) => a.status === 'applied' && a.followUpAt && new Date(a.followUpAt).getTime() <= now);
+    const deadlines = later.filter((a) => a.deadline && new Date(a.deadline).getTime() - now < 7 * 864e5 && new Date(a.deadline).getTime() >= now - 864e5);
+    const stale = later.filter((a) => now - new Date(a.createdAt).getTime() > 5 * 864e5 && !deadlines.includes(a));
 
-  const run = async <T,>(what: Busy, fn: () => Promise<T>): Promise<T | undefined> => {
-    setBusy(what);
-    setError('');
-    try {
-      return await fn();
-    } catch (e) {
-      setError((e as Error).message);
-      return undefined;
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  // ─── Step 1 + 2: read the job and analyze it ───
-  const analyze = async (jobText: string) => {
-    const r = await run('analyze', () =>
-      api<{ analysis: JobAnalysis; fit: FitReport }>('/api/job/analyze', { jobText, overrides })
-    );
-    if (r) patch({ analysis: r.analysis, fit: r.fit, resume: null, ats: null, notes: [], cover: '', coverNotes: [], outreach: null, interview: null });
-  };
-
-  const readJob = async () => {
-    setNeedsManual(false);
-    const form = new FormData();
-    if (mode === 'url') form.set('url', d.url);
-    if (mode === 'text') form.set('text', d.jobText);
-    if (mode === 'file' && file) form.set('file', file);
-    setBusy('extract');
-    setError('');
-    try {
-      const r = await api<{ jobText: string; source: string }>('/api/job/extract', form);
-      patch({ jobText: r.jobText, source: r.source, appId: undefined });
-      setBusy(null);
-      await analyze(r.jobText);
-    } catch (e) {
-      const data = (e as { data?: { needsManual?: boolean } }).data;
-      if (data?.needsManual) {
-        setNeedsManual(true);
-        setMode('text');
-      }
-      setError((e as Error).message);
-      setBusy(null);
-    }
-  };
-
-  // ─── Step 3: resume ───
-  const tailor = async () => {
-    if (!d.analysis) return;
-    const r = await run('tailor', () =>
-      api<{ resume: ResumeData; notes: ValidationNote[]; ats: AtsReport }>('/api/resume', { jobText: d.jobText, analysis: d.analysis, overrides })
-    );
-    if (r) {
-      trimmed.current = 0;
-      patch({ resume: r.resume, notes: r.notes, ats: r.ats });
-    }
-  };
-
-  // Re-score after manual edits (debounced)
-  const recheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onResumeChange = (resume: ResumeData) => {
-    patch({ resume });
-    if (recheckTimer.current) clearTimeout(recheckTimer.current);
-    recheckTimer.current = setTimeout(async () => {
-      if (!d.analysis) return;
-      try {
-        const r = await api<{ ats: AtsReport; notes: ValidationNote[] }>('/api/ats', { resume, analysis: d.analysis, overrides });
-        patch({ ats: r.ats, notes: r.notes });
-      } catch {
-        /* keep the previous score */
-      }
-    }, 700);
-  };
-
-  // Still too long at the smallest text size: drop the least important line and try again.
-  const trimmed = useRef(0);
-  const onTooLong = useCallback(() => {
-    if (trimmed.current >= 15) return;
-    setD((prev) => {
-      if (!prev.resume) return prev;
-      const r = structuredClone(prev.resume);
-      const byLength = [...r.projects].reverse().sort((a, b) => b.bullets.length - a.bullets.length);
-      const target = byLength.find((p) => p.bullets.length > 2);
-      if (target) target.bullets.pop();
-      else if (r.projects.length > 2) r.projects.pop();
-      else if (r.experience[0] && r.experience[0].bullets.length > 2) r.experience[0].bullets.pop();
-      else if (r.skills.length > 4) r.skills.pop();
-      else return prev;
-      trimmed.current += 1;
-      const note = { level: 'info' as const, message: `Removed ${trimmed.current} line(s) so the resume fits on one page. Regenerate or edit to change which ones.` };
-      return { ...prev, resume: r, notes: [...prev.notes.filter((n) => !n.message.startsWith('Removed ')), note] };
+    const start = weekStart(new Date());
+    const weeks = Array.from({ length: 8 }, (_, i) => {
+      const from = new Date(start.getTime() - (7 - i) * WEEK);
+      const to = new Date(from.getTime() + WEEK);
+      const count = applied.filter((a) => a.appliedAt && new Date(a.appliedAt) >= from && new Date(a.appliedAt) < to).length;
+      return { label: from.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), count };
     });
-  }, []);
 
-  const download = () => {
-    if (!d.resume) return;
-    const company = fileSafe(d.analysis?.company || 'Company');
-    printElement(resumeRef.current, `Arjun_Rajawat_Resume_${company}`);
-  };
-
-  // ─── Step 4: extras ───
-  const extras = async (kind: 'cover' | 'outreach' | 'interview') => {
-    if (!d.analysis) return;
-    const r = await run(kind, () =>
-      api<{ text?: string; notes?: ValidationNote[]; outreach?: Outreach; interview?: InterviewPrep }>('/api/extras', {
-        kind, jobText: d.jobText, analysis: d.analysis, overrides,
-      })
-    );
-    if (!r) return;
-    if (kind === 'cover') patch({ cover: r.text ?? '', coverNotes: r.notes ?? [] });
-    if (kind === 'outreach' && r.outreach) patch({ outreach: r.outreach });
-    if (kind === 'interview' && r.interview) patch({ interview: r.interview });
-  };
-
-  // ─── Save to tracker ───
-  const save = async () => {
-    if (!d.analysis) return;
-    const now = new Date().toISOString();
-    const id = d.appId ?? uid();
-    const app: Application = {
-      id,
-      createdAt: now,
-      updatedAt: now,
-      company: d.analysis.company || 'Unknown company',
-      title: d.analysis.title || 'Role',
-      url: d.url || undefined,
-      status: 'saved',
-      notes: '',
-      verdict: d.fit?.verdict,
-      atsScore: d.ats?.score,
-      jobText: d.jobText,
-      analysis: d.analysis,
-      fit: d.fit ?? undefined,
-      resume: d.resume ?? undefined,
-      coverLetter: d.cover || undefined,
-      outreach: d.outreach ?? undefined,
-      interview: d.interview ?? undefined,
-    };
-    const r = await run('save', async () => {
-      const list = await loadApplications();
-      const prev = list.find((a) => a.id === id);
-      return saveApplication(prev ? { ...prev, ...app, createdAt: prev.createdAt, status: prev.status, notes: prev.notes } : app);
-    });
-    if (r) {
-      patch({ appId: id });
-      setSaved('Saved to tracker.');
-      setTimeout(() => setSaved(''), 2500);
+    const bySource = new Map<string, { total: number; responded: number }>();
+    for (const a of applied) {
+      const key = (a.source ?? 'Other').replace(/ \(.*\)$/, '');
+      const v = bySource.get(key) ?? { total: 0, responded: 0 };
+      v.total += 1;
+      if (['oa', 'interview', 'offer'].includes(a.status)) v.responded += 1;
+      bySource.set(key, v);
     }
-  };
-
-  const reset = () => {
-    clearDraft();
-    setD(EMPTY);
-    setFile(null);
-    setError('');
-    setNeedsManual(false);
-  };
-
-  const onFile = useCallback((f: File | undefined | null) => {
-    if (!f) return;
-    setFile(f);
-    setMode('file');
-  }, []);
-
-  // Paste a screenshot anywhere on the page
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));
-      if (item) onFile(item.getAsFile());
+    return {
+      applied: applied.length, thisWeek, responseRate: applied.length ? Math.round((responded / applied.length) * 100) : 0,
+      interviews, offers, later, followUps, deadlines, stale, weeks,
+      counts: STATUS_ORDER.map((st) => ({ st, n: list.filter((a) => a.status === st).length })),
+      sources: [...bySource.entries()].sort((a, b) => b[1].total - a[1].total),
     };
-    window.addEventListener('paste', onPaste);
-    return () => window.removeEventListener('paste', onPaste);
-  }, [onFile]);
+  }, [apps]);
 
-  const canRead =
-    (mode === 'url' && /^https?:\/\//.test(d.url.trim())) || (mode === 'text' && d.jobText.trim().length > 80) || (mode === 'file' && file);
-  const scoreClass = (s: number) => (s >= 75 ? 'good' : s >= 50 ? 'mid' : 'low');
+  const tracked = new Set((apps ?? []).map((a) => a.jobId).filter(Boolean));
+  const dismissed = new Set(state.dismissed);
+  const matches = (feed?.jobs ?? []).filter((j) => !tracked.has(j.id) && !dismissed.has(j.id)).slice(0, 6);
+
+  const save = async (p: Posting) => setApps(await saveApplication(appFromPosting(p)));
+  const prepare = async (p: Posting) => {
+    const app = appFromPosting(p);
+    await saveApplication(app);
+    openInStudio(app);
+  };
+
+  const maxWeek = Math.max(1, ...s.weeks.map((w) => w.count));
+  const maxCount = Math.max(1, ...s.counts.map((c) => c.n));
+  const hour = new Date().getHours();
 
   return (
     <main className="container">
-      <div className="row" style={{ marginBottom: 16 }}>
+      <div className="page-head">
         <div>
-          <h1 className="page-title">Tailor a resume to a job</h1>
-          <p className="page-sub" style={{ margin: 0 }}>Paste a job link, the description, a screenshot or a PDF. Every line comes from your real profile.</p>
+          <h1 className="page-title">{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, Arjun</h1>
+          <p className="page-sub">
+            {s.followUps.length + s.deadlines.length > 0
+              ? `${s.followUps.length + s.deadlines.length} thing${s.followUps.length + s.deadlines.length === 1 ? '' : 's'} need your attention today.`
+              : 'You are all caught up. Find a few new roles to apply to.'}
+          </p>
         </div>
         <span className="spacer" />
-        {d.analysis && <button type="button" className="btn ghost" onClick={reset}>New job</button>}
+        <Link className="btn" href="/studio"><Icon name="studio" /> Tailor a resume</Link>
+        <Link className="btn primary" href="/jobs"><Icon name="search" /> Find jobs</Link>
       </div>
 
-      {status && !status.ai && <div className="alert warn">GEMINI_API_KEY is not set on the server, so AI features will not work.</div>}
-      {error && <div className="alert error">{error}</div>}
-
-      {/* ─── Step 1: input ─── */}
-      <section className="card">
-        <h2><span className="step-num">1</span> Job</h2>
-        <div className="tabs">
-          {(['url', 'text', 'file'] as const).map((m) => (
-            <button key={m} type="button" className={`tab${mode === m ? ' active' : ''}`} onClick={() => setMode(m)}>
-              {m === 'url' ? 'Job link' : m === 'text' ? 'Paste description' : 'Screenshot / PDF'}
-            </button>
-          ))}
-        </div>
-
-        {mode === 'url' && (
-          <input
-            className="input"
-            placeholder="https://… (Workday, Greenhouse, Lever, LinkedIn, company careers page)"
-            value={d.url}
-            onChange={(e) => patch({ url: e.target.value })}
-            onKeyDown={(e) => e.key === 'Enter' && canRead && !busy && readJob()}
-          />
-        )}
-        {mode === 'text' && (
-          <>
-            {needsManual && <div className="alert info">Copy the job description from the page (Ctrl+A, Ctrl+C) and paste it here, or upload a screenshot.</div>}
-            <textarea
-              className="textarea"
-              placeholder="Paste the full job description here…"
-              value={d.jobText}
-              onChange={(e) => patch({ jobText: e.target.value })}
-            />
-          </>
-        )}
-        {mode === 'file' && (
-          <label
-            className={`drop${over ? ' over' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => { e.preventDefault(); setOver(false); onFile(e.dataTransfer.files?.[0]); }}
-          >
-            <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-            {file ? (
-              <span><b>{file.name}</b> ({Math.round(file.size / 1024)} KB) · click to change</span>
-            ) : (
-              <span>Drop a screenshot or PDF here, click to choose, or press <b>Ctrl+V</b> to paste a screenshot.</span>
-            )}
-          </label>
-        )}
-
-        <div className="row" style={{ marginTop: 12 }}>
-          <button type="button" className="btn primary" disabled={!canRead || Boolean(busy)} onClick={readJob}>
-            {(busy === 'extract' || busy === 'analyze') && <span className="spinner" />}
-            {busy === 'extract' ? 'Reading job…' : busy === 'analyze' ? 'Analyzing…' : 'Analyze job'}
-          </button>
-          {d.jobText && mode !== 'text' && d.source && <span className="muted small">Read from: {d.source}</span>}
-        </div>
-
-        {d.jobText && d.analysis && (
-          <details style={{ marginTop: 12 }}>
-            <summary className="muted" style={{ cursor: 'pointer' }}>Job description used ({d.jobText.length.toLocaleString()} characters) · edit and re-analyze</summary>
-            <textarea className="textarea" style={{ marginTop: 8 }} value={d.jobText} onChange={(e) => patch({ jobText: e.target.value })} />
-            <button type="button" className="btn sm" style={{ marginTop: 8 }} disabled={Boolean(busy)} onClick={() => analyze(d.jobText)}>Re-analyze</button>
-          </details>
-        )}
+      <section className="kpis" aria-label="Summary">
+        <div className="kpi"><div className="kpi-label"><Icon name="send" size={14} /> Applied</div><div className="kpi-value">{s.applied}</div><div className="kpi-sub">{s.thisWeek} this week</div></div>
+        <div className="kpi"><div className="kpi-label"><Icon name="bookmark" size={14} /> Apply later</div><div className="kpi-value">{s.later.length}</div><div className="kpi-sub">{s.deadlines.length} deadline{s.deadlines.length === 1 ? '' : 's'} this week</div></div>
+        <div className="kpi"><div className="kpi-label"><Icon name="trend" size={14} /> Response rate</div><div className="kpi-value">{s.responseRate}%</div><div className="kpi-sub">tests, interviews or offers</div></div>
+        <div className="kpi"><div className="kpi-label"><Icon name="calendar" size={14} /> Interviews</div><div className="kpi-value">{s.interviews}</div><div className="kpi-sub">reached interview stage</div></div>
+        <div className="kpi"><div className="kpi-label"><Icon name="check" size={14} /> Offers</div><div className="kpi-value">{s.offers}</div><div className="kpi-sub">{s.offers ? 'congratulations' : 'keep going'}</div></div>
       </section>
 
-      {/* ─── Step 2: should I apply? ─── */}
-      {d.analysis && d.fit && (
-        <section className="card">
-          <h2><span className="step-num">2</span> Should you apply?</h2>
-          <div className="verdict">
-            <div className={`verdict-badge ${d.fit.verdict}`}>{VERDICT_LABEL[d.fit.verdict]}</div>
-            <div>
-              <div style={{ fontWeight: 600 }}>{d.analysis.title || 'Role'}{d.analysis.company ? ` · ${d.analysis.company}` : ''}</div>
-              <div>{d.fit.headline}</div>
-            </div>
-          </div>
-          <ul className="checks">
-            {d.fit.checks.map((c) => (
-              <li key={c.label}><span className={`dot ${c.status}`} /><span><b>{c.label}:</b> {c.detail}</span></li>
-            ))}
-          </ul>
-          <div className="cols-3">
-            <div><h3>Why you fit</h3><ul>{d.fit.strengths.map((s) => <li key={s}>{s}</li>)}</ul></div>
-            <div><h3>Gaps</h3>{d.fit.gaps.length ? <ul>{d.fit.gaps.map((s) => <li key={s}>{s}</li>)}</ul> : <p className="muted">No major gaps.</p>}</div>
-            <div><h3>Tips</h3><ul>{d.fit.tips.map((s) => <li key={s}>{s}</li>)}</ul></div>
-          </div>
-          {d.analysis.keywords.length > 0 && (
-            <div style={{ marginTop: 12 }}>
-              <span className="label">Keywords recruiters will search for</span>
-              {d.analysis.keywords.map((k) => <span key={k} className="chip">{k}</span>)}
-            </div>
-          )}
-          <div className="row" style={{ marginTop: 14 }}>
-            <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={tailor}>
-              {busy === 'tailor' && <span className="spinner" />}
-              {d.resume ? 'Regenerate resume' : 'Generate tailored resume'}
-            </button>
-            {busy === 'tailor' && <span className="muted small">Selecting and rewriting your facts for this job…</span>}
-          </div>
-        </section>
-      )}
+      <div className="dash-grid">
+        <div>
+          <section className="card">
+            <h2><Icon name="alert" /> Needs action</h2>
+            {apps === null ? (
+              <p className="muted">Loading…</p>
+            ) : s.followUps.length + s.deadlines.length + s.stale.length === 0 ? (
+              <div className="empty">Nothing pending. Follow-ups appear here 7 days after you apply.</div>
+            ) : (
+              <ul className="list">
+                {s.deadlines.map((a) => (
+                  <li key={a.id} className="list-item">
+                    <span className="chip warn">Deadline {new Date(a.deadline!).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                    <div className="list-main"><div className="list-title">{a.title}</div><div className="list-meta">{a.company}</div></div>
+                    <button type="button" className="btn sm primary" onClick={() => openInStudio(a)}>Prepare</button>
+                  </li>
+                ))}
+                {s.followUps.map((a) => (
+                  <li key={a.id} className="list-item">
+                    <span className="chip info">Follow up</span>
+                    <div className="list-main"><div className="list-title">{a.title}</div><div className="list-meta">{a.company} · applied {daysAgo(a.appliedAt)}{a.contact?.email ? ` · ${a.contact.email}` : ''}</div></div>
+                    <Link className="btn sm" href={`/tracker?open=${a.id}`}>Open</Link>
+                  </li>
+                ))}
+                {s.stale.slice(0, 5).map((a) => (
+                  <li key={a.id} className="list-item">
+                    <span className="chip">Waiting {daysAgo(a.createdAt).replace(' ago', '')}</span>
+                    <div className="list-main"><div className="list-title">{a.title}</div><div className="list-meta">{a.company} · saved to apply later</div></div>
+                    <button type="button" className="btn sm" onClick={() => openInStudio(a)}>Prepare</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      {/* ─── Step 3: resume ─── */}
-      {d.resume && d.analysis && (
-        <section className="card">
-          <h2><span className="step-num">3</span> Your tailored resume</h2>
-          <div className="grid-2">
-            <div>
-              <p className="muted small" style={{ marginTop: 0 }}>
-                Click any text to edit it. Hover a line to remove it. The page shrinks text slightly to stay on one A4 page.
-              </p>
-              <div className="paper-wrap">
-                <ResumeView ref={resumeRef} resume={d.resume} editable onChange={onResumeChange} onFitChange={setFits} onTooLong={onTooLong} />
-              </div>
+          <section className="card">
+            <div className="row" style={{ marginBottom: 10 }}>
+              <h2 style={{ margin: 0 }}><Icon name="spark" /> Top new matches</h2>
+              <span className="spacer" />
+              {feed && <span className="muted small">Updated {daysAgo(feed.updatedAt)}</span>}
+              <Link className="btn sm ghost" href="/jobs">See all <Icon name="arrow" size={14} /></Link>
             </div>
-            <aside className="stack" style={{ position: 'sticky', top: 70 }}>
-              <div className="card" style={{ margin: 0 }}>
-                <div className="row">
-                  <button type="button" className="btn primary" onClick={download}>Download PDF</button>
-                  <button type="button" className="btn" disabled={Boolean(busy)} onClick={save}>
-                    {busy === 'save' && <span className="spinner" />} {d.appId ? 'Update tracker' : 'Save to tracker'}
-                  </button>
-                </div>
-                {saved && <div className="alert info">{saved}</div>}
-                {!fits && <div className="alert warn">Still longer than one page. Remove a line or two (red outline).</div>}
-                <p className="muted small" style={{ marginBottom: 0 }}>
-                  In the print window choose <b>Save as PDF</b>, paper <b>A4</b>, margins <b>None</b>, and turn off headers and footers.
-                </p>
-              </div>
-              {d.ats && (
-                <div className="card" style={{ margin: 0 }}>
-                  <span className="label">ATS keyword match</span>
-                  <div className={`score ${scoreClass(d.ats.score)}`}>{d.ats.score}%</div>
-                  <div className="bar"><div style={{ width: `${d.ats.score}%` }} /></div>
-                  {d.ats.matched.length > 0 && (
-                    <div><span className="label">On your resume</span>{d.ats.matched.map((k) => <span key={k} className="chip ok">{k}</span>)}</div>
-                  )}
-                  {d.ats.missingInProfile.length > 0 && (
-                    <div style={{ marginTop: 8 }}>
-                      <span className="label">You have these, add them if they fit</span>
-                      {d.ats.missingInProfile.map((k) => <span key={k} className="chip warn">{k}</span>)}
+            {!feed ? (
+              <div className="empty">No job feed yet. Open <Link href="/jobs">Find jobs</Link> and press Refresh.</div>
+            ) : matches.length === 0 ? (
+              <div className="empty">You have reviewed every match. New ones arrive with the next refresh.</div>
+            ) : (
+              <ul className="list">
+                {matches.map((j) => (
+                  <li key={j.id} className="list-item">
+                    <ScoreBadge score={j.score} />
+                    <div className="list-main">
+                      <a className="list-title" href={j.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)', textDecoration: 'none', display: 'block' }}>{j.title}</a>
+                      <div className="list-meta">{j.company} · {j.location}{j.visa ? ' · Visa sponsorship' : ''}</div>
                     </div>
-                  )}
-                  {d.ats.missingNotInProfile.length > 0 && (
-                    <div style={{ marginTop: 8 }}>
-                      <span className="label">Not in your profile (do not add unless true)</span>
-                      {d.ats.missingNotInProfile.map((k) => <span key={k} className="chip bad">{k}</span>)}
-                    </div>
-                  )}
-                </div>
-              )}
-              {d.notes.length > 0 && (
-                <div className="card" style={{ margin: 0 }}>
-                  <span className="label">Fact-check</span>
-                  {d.notes.map((n, i) => <div key={i} className={`alert ${n.level}`}>{n.message}</div>)}
-                </div>
-              )}
-            </aside>
-          </div>
-        </section>
-      )}
+                    <button type="button" className="btn sm" onClick={() => save(j)} aria-label={`Save ${j.title} to apply later`}><Icon name="bookmark" size={14} /> Save</button>
+                    <button type="button" className="btn sm primary" onClick={() => prepare(j)}>Prepare</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
-      {/* ─── Step 4: extras ─── */}
-      {d.analysis && (
-        <Extras
-          analysis={d.analysis}
-          resume={d.resume}
-          cover={d.cover}
-          coverNotes={d.coverNotes}
-          outreach={d.outreach}
-          interview={d.interview}
-          busy={busy}
-          onGenerate={extras}
-          onCoverChange={(cover) => patch({ cover })}
-        />
-      )}
+        <div>
+          <section className="card">
+            <h2><Icon name="trend" /> Applications per week</h2>
+            <div className="bars" role="img" aria-label={`Applications per week: ${s.weeks.map((w) => `${w.label} ${w.count}`).join(', ')}`}>
+              {s.weeks.map((w) => (
+                <div className="b" key={w.label}>
+                  <b>{w.count || ''}</b>
+                  <span className="fill" style={{ height: `${(w.count / maxWeek) * 90}%` }} />
+                  <small>{w.label}</small>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card">
+            <h2><Icon name="board" /> Pipeline</h2>
+            <div className="funnel">
+              {s.counts.map(({ st, n }) => (
+                <div className="funnel-row" key={st}>
+                  <span className="row" style={{ gap: 7 }}><span className="status-dot" style={{ background: STATUS_META[st].color }} />{STATUS_META[st].label}</span>
+                  <div className="funnel-track"><div style={{ width: `${(n / maxCount) * 100}%`, background: STATUS_META[st].color }} /></div>
+                  <span className="num" style={{ textAlign: 'right' }}>{n}</span>
+                </div>
+              ))}
+            </div>
+            <Link className="btn sm ghost" href="/tracker" style={{ marginTop: 12 }}>Open board <Icon name="arrow" size={14} /></Link>
+          </section>
+
+          <section className="card">
+            <h2><Icon name="filter" /> Where responses come from</h2>
+            {s.sources.length === 0 ? (
+              <p className="muted small" style={{ margin: 0 }}>Shows which sources (job feed, referrals, LinkedIn…) lead to tests and interviews once you have applied.</p>
+            ) : (
+              <ul className="list">
+                {s.sources.map(([name, v]) => (
+                  <li key={name} className="list-item">
+                    <div className="list-main"><div className="list-title">{name}</div><div className="list-meta">{v.total} applied</div></div>
+                    <span className="num">{v.total ? Math.round((v.responded / v.total) * 100) : 0}% response</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

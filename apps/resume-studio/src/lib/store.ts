@@ -2,7 +2,7 @@
 const URL_ = process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
-export const STORE_KEYS = ['applications', 'overrides'] as const;
+export const STORE_KEYS = ['applications', 'overrides', 'feed', 'prefs', 'jobstate'] as const;
 export type StoreKey = (typeof STORE_KEYS)[number];
 
 export function cloudStoreEnabled(): boolean {

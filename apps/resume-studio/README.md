@@ -1,6 +1,18 @@
 # Resume Studio
 
-Private web app that turns any job post into a tailored, ATS-friendly, one-page resume, written only from real facts.
+Private job-search workspace: find jobs that fit, tailor an ATS-friendly one-page resume to each (written only from real facts), and track every application.
+
+## Pages
+
+- **Dashboard**: applied / apply-later / response rate / interviews / offers, things that need action (follow-ups 7 days after applying, deadlines, stale saved jobs), top new job matches, applications per week, pipeline and which sources lead to responses.
+- **Find jobs**: 0-2 year software roles in India, remote roles open to India, and roles abroad that mention visa sponsorship. Sources: a company watchlist on Greenhouse, Lever and Ashby public job-board APIs, Adzuna (with a free key), Remotive and Arbeitnow. Each posting gets a match score with reasons; filter, save to apply later, prepare a resume, open the posting, or dismiss.
+- **Applications**: board (drag between Apply later, Applied, Online test, Interview, Offer, Rejected) and table views; a side panel for deadlines, follow-up date, contact, salary, referral, priority, notes and a status timeline.
+- **Resume Studio**: the resume tool below. Jobs opened from the feed or the board are analyzed automatically.
+- **Profile** and **Settings**: the fact bank, job preferences, company watchlist (with a board test), daily email, and which services are connected.
+
+Applying itself happens on the company's site: the app prepares the resume and cover letter and opens the posting, and you mark it applied.
+
+## Resume Studio
 
 Paste a job link, the job description, a screenshot or a PDF, and it:
 
@@ -35,7 +47,10 @@ npm run dev                  # http://localhost:9010
 | `GEMINI_API_KEY` | yes | Google Gemini API key. |
 | `PROFILE_PHONE` | no | Phone number printed on resumes (kept out of the public repo). |
 | `GEMINI_MODEL` | no | Force a specific Gemini model first. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Cloud storage for the tracker and profile edits. Without them, data stays in the browser. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Cloud storage for applications, the job feed, preferences and profile edits. Without them, data stays in the browser. Required for the daily refresh. |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | no | Free key from developer.adzuna.com: many more postings in India and abroad. |
+| `CRON_SECRET` | no | Enables the daily job refresh at 08:00 IST (Vercel Cron, see `vercel.json`). |
+| `RESEND_API_KEY`, `DIGEST_EMAIL` | no | Morning email with new matches (resend.com). The email address can also be set in Settings. |
 
 ## Deploy on Vercel (separate project, same repo)
 
