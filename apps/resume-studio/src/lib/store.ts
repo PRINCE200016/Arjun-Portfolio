@@ -1,6 +1,7 @@
 // Optional cloud storage (Upstash Redis REST). Without it, the browser keeps the data.
-const URL_ = process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Accept both the Upstash names and the ones Vercel's Upstash integration creates.
+const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
 export const STORE_KEYS = ['applications', 'overrides', 'feed', 'prefs', 'jobstate'] as const;
 export type StoreKey = (typeof STORE_KEYS)[number];
