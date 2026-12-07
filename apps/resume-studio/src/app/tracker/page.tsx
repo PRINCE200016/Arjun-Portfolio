@@ -350,6 +350,9 @@ export default function Tracker() {
               <button type="button" className="btn primary" onClick={() => openInStudio(open)}>
                 <Icon name="wand" size={15} /> {open.resume ? 'Open resume' : 'Prepare resume'}
               </button>
+              {['applied', 'oa', 'interview', 'offer'].includes(open.status) && (
+                <a className="btn" href={`/pack?id=${open.id}`}><Icon name="flag" size={15} /> Prep pack{open.interviewAt ? ` · ${new Date(open.interviewAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''}</a>
+              )}
               {open.url && <a className="btn" href={open.url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} /> Job post</a>}
               {open.status === 'saved' && <button type="button" className="btn" onClick={() => setStatus(open.id, 'applied')}><Icon name="check" size={15} /> Mark applied</button>}
               {open.status === 'saved' && <button type="button" className="btn ghost" onClick={() => setStatus(open.id, 'skipped')}>Not applying</button>}

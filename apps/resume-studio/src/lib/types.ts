@@ -213,6 +213,45 @@ export interface Application {
   coverLetter?: string;
   outreach?: Outreach;
   interview?: InterviewPrep;
+  /** Date of the next interview round or online test (ISO) */
+  interviewAt?: string;
+  prepPack?: PrepPack;
+  prepChecklist?: ChecklistItem[];
+  interviewLog?: InterviewLogEntry[];
+}
+
+// ─── Interview preparation for one job ─────────────────────────────
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface PrepPack {
+  createdAt: string;
+  overview: string;
+  /** Typical rounds; general knowledge, to be confirmed with the recruiter */
+  process: string[];
+  technical: { question: string; hint: string; sectionId?: string }[];
+  behavioral: { question: string; story: string }[];
+  /** Question bank sections to revise first */
+  revise: { sectionId: string; why: string }[];
+  questionsToAsk: string[];
+  checklist: string[];
+}
+
+export interface InterviewLogEntry {
+  id: string;
+  date: string; // ISO date
+  round: string;
+  asked: string[];
+  /** Questions he got stuck on; they can be sent to the revision queue */
+  stuck: string[];
+  notes: string;
+  outcome: 'pending' | 'passed' | 'failed';
+  /** Set once the stuck questions were added to the question bank */
+  addedToBank?: boolean;
 }
 
 // ─── Job feed ───────────────────────────────────────────────────────

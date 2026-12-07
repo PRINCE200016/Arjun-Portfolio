@@ -33,3 +33,6 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });
   }
 }
+
+// sendBeacon (used when a page closes mid-save) can only POST.
+export const POST = PUT;
