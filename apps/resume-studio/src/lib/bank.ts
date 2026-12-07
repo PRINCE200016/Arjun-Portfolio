@@ -275,6 +275,8 @@ export interface PrepSummary {
   dsaDue: string[];
   sample: string[];
   weakSections: string[];
+  /** Weakest topic mock tests, e.g. "Polymorphism (Hard 40%)" */
+  weakTests?: string[];
   upcoming: { company: string; title: string; date: string; days: number }[];
 }
 

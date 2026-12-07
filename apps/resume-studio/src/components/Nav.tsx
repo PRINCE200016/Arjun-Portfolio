@@ -14,6 +14,7 @@ const LINKS = [
   { href: '/studio', label: 'Resume Studio', icon: 'studio' },
   { href: '/interview', label: 'Interview prep', icon: 'flag' },
   { href: '/bank', label: 'Question bank', icon: 'bookmark' },
+  { href: '/tests', label: 'Mock tests', icon: 'check' },
   { href: '/practice', label: 'Timed practice', icon: 'clock' },
   { href: '/stories', label: 'STAR stories', icon: 'mail' },
   { href: '/pack', label: 'Prep packs', icon: 'calendar' },

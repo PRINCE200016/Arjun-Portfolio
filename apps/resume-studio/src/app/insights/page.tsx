@@ -9,6 +9,7 @@ import {
 } from '@/lib/bank';
 import { sectionProgress, STUDY_PLAN, topicById, type StudyState } from '@/lib/studyPlan';
 import { useBank } from '@/lib/useBank';
+import { ALL_SUBS, LEVEL_LABEL, normalizeMock, subStatus, weakSubs, type MockState } from '@/lib/mockTopics';
 import type { Application } from '@/lib/types';
 
 export default function InsightsPage() {
@@ -16,11 +17,13 @@ export default function InsightsPage() {
   const [study, setStudy] = useState<StudyState | null>(null);
   const [stories, setStories] = useState<StoriesState | null>(null);
   const [apps, setApps] = useState<Application[]>([]);
+  const [mock, setMock] = useState<MockState | null>(null);
 
   useEffect(() => {
     storeGet<StudyState>('study').then(setStudy).catch(() => {});
     storeGet<StoriesState>('stories').then(setStories).catch(() => {});
     loadApplications().then(setApps).catch(() => {});
+    storeGet<MockState>('mock').then((x) => setMock(normalizeMock(x))).catch(() => {});
   }, []);
 
   const today = dayKey();
@@ -83,6 +86,8 @@ export default function InsightsPage() {
     .forEach((r) => focus.push({ text: `${r.title}: ${r.weak} weak question${r.weak === 1 ? '' : 's'}`, href: `/bank?sec=${r.id}&status=weak` }));
   planRows.filter((r) => r.last && !r.last.passed).slice(0, 2)
     .forEach((r) => focus.push({ text: `${r.sec.title}: last mock test ${r.last!.score}/${r.last!.total}, revise ${r.weakTopics.length} topic${r.weakTopics.length === 1 ? '' : 's'}`, href: '/interview' }));
+  const weakMock = mock ? weakSubs(mock, 5) : [];
+  weakMock.slice(0, 2).forEach((w) => focus.push({ text: `Mock test: ${w.title} scored ${w.score}% (${LEVEL_LABEL[w.level]}); retake it`, href: '/tests' }));
   if (storyList.filter(storyComplete).length < 6) focus.push({ text: `Write your STAR stories (${storyList.filter(storyComplete).length}/6 done)`, href: '/stories' });
   if (!practiceWeek) focus.push({ text: 'No timed practice this week: do one OA or design round', href: '/practice' });
   const untouched = secRows.filter((r) => r.seen === 0);
@@ -160,6 +165,33 @@ export default function InsightsPage() {
           <span><span className="legend-sw seen" /> Learning</span>
           <span><span className="legend-sw" /> Not started</span>
         </div>
+      </section>
+
+      <section className="card" style={{ marginTop: 18 }}>
+        <h2><Icon name="check" size={17} /> Topic mock tests</h2>
+        {!mock || !Object.keys(mock.attempts).length ? (
+          <div className="empty">No topic tests yet. <Link href="/tests">Take your first mock test</Link>.</div>
+        ) : (
+          <>
+            <div className="row small muted" style={{ marginBottom: 8, gap: 14 }}>
+              <span>{ALL_SUBS.filter((t) => (mock.attempts[t.id] ?? []).length).length}/{ALL_SUBS.length} sub-topics tested</span>
+              <span>{ALL_SUBS.filter((t) => subStatus(mock, t.id) === 'faang').length} FAANG-ready</span>
+              <span>{ALL_SUBS.filter((t) => ['medium', 'faang'].includes(subStatus(mock, t.id))).length} Medium cleared</span>
+            </div>
+            {weakMock.length ? (
+              <ul className="list">
+                {weakMock.map((w) => (
+                  <li key={w.id}>
+                    <Link href="/tests" className="list-item row-link">
+                      <div className="list-main"><div className="list-title">{w.title}</div><div className="list-meta">{w.sectionTitle} · last {LEVEL_LABEL[w.level]} test</div></div>
+                      <span className="chip bad">{w.score}%</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="muted" style={{ margin: 0 }}>Your latest test in every tested topic is at or above the pass mark.</p>}
+          </>
+        )}
       </section>
 
       <section className="card" style={{ marginTop: 18 }}>

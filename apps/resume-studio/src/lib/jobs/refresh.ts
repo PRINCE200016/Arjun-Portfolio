@@ -52,6 +52,7 @@ export async function sendDigest(to: string, jobs: Posting[], prep?: PrepSummary
         ${withPrep.sample.length ? `<ul style="margin:0 0 6px;padding-left:18px;color:#334155">${withPrep.sample.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
         ${withPrep.dsaDue.length ? `<p style="margin:0 0 6px">Re-solve from scratch: ${withPrep.dsaDue.slice(0, 4).map((q) => esc(q.match(/\(LeetCode \d+: ([^)]+)\)/)?.[1] ?? q.slice(0, 60))).join(', ')}</p>` : ''}
         ${withPrep.weakSections.length ? `<p style="margin:0;color:#64748b;font-size:13px">Weakest: ${esc(withPrep.weakSections.join(', '))}</p>` : ''}
+        ${withPrep.weakTests?.length ? `<p style="margin:4px 0 0;color:#64748b;font-size:13px">Retake these mock tests: ${esc(withPrep.weakTests.join(', '))}. ${link('/tests', 'Open mock tests')}</p>` : ''}
       </div>`
     : '';
   const rows = top

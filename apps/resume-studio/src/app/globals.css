@@ -618,3 +618,36 @@ button.chip { cursor: pointer; }
 .pack-check .done { text-decoration: line-through; color: var(--muted); }
 .log-entry { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 @media (max-width: 900px) { .practice-bar { top: 61px; } .practice-clock { font-size: 24px; } }
+
+/* ─── Mock tests ─── */
+.mock-loading { display: flex; gap: 14px; align-items: center; }
+.mock-sec-bar { width: 90px; margin: 0; flex-shrink: 0; }
+.mock-subs { list-style: none; margin: 10px 0 0; padding: 0; }
+.mock-sub { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.mock-sub-main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mock-whole { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 8px; background: var(--panel-2); }
+.mock-levels { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.hard-btn { color: var(--bad-ink); border-color: var(--bad-line); background: var(--bad-bg); }
+.mock-palette { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.mock-palette button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); font-weight: 600; color: var(--text-2); cursor: pointer; }
+.mock-palette button.answered { background: var(--info-bg); border-color: var(--info-line); color: var(--info-ink); }
+.mock-palette button.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mock-q { font-size: 16px; font-weight: 600; line-height: 1.55; margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mock-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.mock-option { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; padding: 11px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); font: inherit; color: var(--text); cursor: pointer; line-height: 1.45; overflow-wrap: anywhere; }
+.mock-option:hover { border-color: var(--accent); }
+.mock-option.picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.mock-letter { flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--panel-3); color: var(--text-2); }
+.mock-option.picked .mock-letter { background: var(--accent); color: var(--accent-ink); }
+.mock-result { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.mock-score { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; padding: 8px 16px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.mock-score.pass { color: var(--ok-ink); background: var(--ok-bg); }
+.mock-score.fail { color: var(--bad-ink); background: var(--bad-bg); }
+.mock-review { border-left: 4px solid var(--line-2); }
+.mock-review.ok { border-left-color: var(--ok); }
+.mock-review.bad { border-left-color: var(--bad); }
+.mock-answers { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mock-answers li { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.mock-answers li > span:nth-child(2) { flex: 1 1 200px; min-width: 0; }
+.mock-answers li.right { border-color: var(--ok-line); background: var(--ok-bg); }
+.mock-answers li.wrong { border-color: var(--bad-line); background: var(--bad-bg); }

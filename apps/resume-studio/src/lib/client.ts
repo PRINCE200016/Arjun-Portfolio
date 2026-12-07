@@ -23,7 +23,7 @@ export async function api<T>(path: string, body?: unknown, init?: RequestInit): 
 }
 
 // ─── Storage: cloud (Upstash) when configured, otherwise this browser ───
-type Key = 'applications' | 'overrides' | 'feed' | 'prefs' | 'jobstate' | 'study' | 'bank' | 'stories';
+type Key = 'applications' | 'overrides' | 'feed' | 'prefs' | 'jobstate' | 'study' | 'bank' | 'stories' | 'mock';
 let cloud: boolean | null = null;
 
 function localGet<T>(key: Key): T | null {
