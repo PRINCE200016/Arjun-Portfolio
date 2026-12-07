@@ -5,7 +5,7 @@ import Icon from '@/components/Icon';
 import { api, loadOverrides, storageMode, storeGet, storeSet } from '@/lib/client';
 import {
   emptyStudyState, neededPace, overallProgress, PASS_PERCENT, reminders, sectionById, sectionPassed,
-  sectionProgress, sectionUnlocked, streak, STUDY_PLAN, todayKey, type StudyState, type TestAttempt,
+  sectionProgress, sectionUnlocked, streak, STUDY_PLAN, STUDY_RESOURCES, todayKey, type StudyState, type TestAttempt,
 } from '@/lib/studyPlan';
 import type { McqQuestion } from '@/lib/studyAi';
 import type { ProfileOverrides } from '@/lib/types';
@@ -333,6 +333,27 @@ export default function InterviewPrepPage() {
                   <span className="chip">{prog.done}/{prog.total} done</span>
                 </div>
                 <p className="muted small" style={{ marginTop: 4 }}>{sec.why}</p>
+                {(STUDY_RESOURCES[sec.id]?.length ?? 0) > 0 && (
+                  <details className="study-res">
+                    <summary>
+                      <Icon name="bookmark" size={14} /> Free resources ({STUDY_RESOURCES[sec.id].length})
+                    </summary>
+                    <ul>
+                      {STUDY_RESOURCES[sec.id].map((r) => (
+                        <li key={r.url}>
+                          <a href={r.url} target={r.url.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">
+                            <Icon name={r.kind === 'video' ? 'eye' : 'external'} size={13} /> {r.label}
+                          </a>
+                          <span className="chip small">{r.kind === 'video' ? 'YouTube' : 'Website'} · {r.lang}</span>
+                          <span className="muted small">{r.note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="muted small" style={{ margin: '6px 0 0' }}>
+                      Tip: pick one video source and one practice source per section. YouTube links open a search for the channel.
+                    </p>
+                  </details>
+                )}
                 <div className="stack" style={{ gap: 8 }}>
                   {sec.topics.map((t) => {
                     const revise = s.revise.includes(t.id);

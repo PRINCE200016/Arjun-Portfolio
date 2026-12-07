@@ -316,3 +316,81 @@ export function reminders(s: StudyState, now = new Date()): { tone: 'warn' | 'in
   }
   return out;
 }
+
+// ─── Free study resources per section ───────────────────────────────
+// YouTube entries use search links so they keep working if a channel changes its handle.
+
+export interface StudyResource {
+  label: string;
+  url: string;
+  kind: 'video' | 'web';
+  /** Language of the content */
+  lang: 'Hindi' | 'Hinglish' | 'English';
+  note: string;
+}
+
+const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+
+export const STUDY_RESOURCES: Record<string, StudyResource[]> = {
+  java: [
+    { label: 'Telusko', url: yt('Telusko Java tutorial'), kind: 'video', lang: 'English', note: 'Java basics to Spring, easy to follow' },
+    { label: 'Kunal Kushwaha', url: yt('Kunal Kushwaha Java OOP'), kind: 'video', lang: 'Hinglish', note: 'Deep Java and OOP concepts' },
+    { label: 'Baeldung', url: 'https://www.baeldung.com/', kind: 'web', lang: 'English', note: 'Short, clear articles on any Java topic' },
+  ],
+  dsa1: [
+    { label: 'take U forward (Striver)', url: yt('take U forward Striver A2Z DSA'), kind: 'video', lang: 'Hinglish', note: 'Best for DSA; follow his A2Z sheet' },
+    { label: "Striver's A2Z DSA Sheet", url: 'https://takeuforward.org/', kind: 'web', lang: 'English', note: 'Step-by-step problem list' },
+    { label: 'NeetCode', url: 'https://neetcode.io/', kind: 'web', lang: 'English', note: 'NeetCode 150 list with video solutions' },
+    { label: 'LeetCode', url: 'https://leetcode.com/problemset/', kind: 'web', lang: 'English', note: 'Practice problems' },
+  ],
+  dsa2: [
+    { label: 'take U forward (Striver)', url: yt('take U forward trees graphs dynamic programming'), kind: 'video', lang: 'Hinglish', note: 'Trees, graphs and DP playlists' },
+    { label: 'NeetCode', url: 'https://neetcode.io/', kind: 'web', lang: 'English', note: 'Trees, graphs, DP sections of NeetCode 150' },
+    { label: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org/', kind: 'web', lang: 'English', note: 'Theory and standard algorithms' },
+  ],
+  db: [
+    { label: 'Gate Smashers DBMS', url: yt('Gate Smashers DBMS'), kind: 'video', lang: 'Hindi', note: 'Normalization, transactions, indexing' },
+    { label: 'Hussein Nasser', url: yt('Hussein Nasser database isolation levels'), kind: 'video', lang: 'English', note: 'Database internals, isolation, locking' },
+    { label: 'SQLBolt', url: 'https://sqlbolt.com/', kind: 'web', lang: 'English', note: 'Interactive SQL basics' },
+    { label: 'LeetCode SQL 50', url: 'https://leetcode.com/studyplan/top-sql-50/', kind: 'web', lang: 'English', note: 'SQL interview practice' },
+  ],
+  spring: [
+    { label: 'Engineering Digest', url: yt('Engineering Digest Spring Boot'), kind: 'video', lang: 'Hindi', note: 'Spring Boot with a full project' },
+    { label: 'Java Brains', url: yt('Java Brains Spring Boot'), kind: 'video', lang: 'English', note: 'Spring concepts explained well' },
+    { label: 'Amigoscode', url: yt('Amigoscode Spring Boot'), kind: 'video', lang: 'English', note: 'Practical Spring Boot builds' },
+    { label: 'Spring guides', url: 'https://spring.io/guides', kind: 'web', lang: 'English', note: 'Official short tutorials' },
+  ],
+  os: [
+    { label: 'Gate Smashers OS', url: yt('Gate Smashers Operating System'), kind: 'video', lang: 'Hindi', note: 'Full OS playlist' },
+    { label: "Jenny's Lectures", url: yt("Jenny's Lectures operating system"), kind: 'video', lang: 'English', note: 'OS concepts step by step' },
+    { label: 'Concept && Coding: Java multithreading', url: yt('Concept && Coding Shrayansh Java multithreading'), kind: 'video', lang: 'Hindi', note: 'Threads, executors, locks in Java' },
+  ],
+  net: [
+    { label: 'Gate Smashers CN', url: yt('Gate Smashers Computer Networks'), kind: 'video', lang: 'Hindi', note: 'Full networks playlist' },
+    { label: 'Hussein Nasser', url: yt('Hussein Nasser HTTP TCP TLS'), kind: 'video', lang: 'English', note: 'HTTP, TCP, TLS for backend engineers' },
+  ],
+  design: [
+    { label: 'Concept && Coding (LLD + HLD)', url: yt('Concept && Coding Shrayansh low level design'), kind: 'video', lang: 'Hindi', note: 'LLD and HLD in interview style' },
+    { label: 'Gaurav Sen', url: yt('Gaurav Sen system design'), kind: 'video', lang: 'English', note: 'System design fundamentals' },
+    { label: 'ByteByteGo', url: yt('ByteByteGo system design'), kind: 'video', lang: 'English', note: 'Short visual explainers' },
+    { label: 'System Design Primer', url: 'https://github.com/donnemartin/system-design-primer', kind: 'web', lang: 'English', note: 'Free, complete written guide' },
+    { label: 'Refactoring.Guru', url: 'https://refactoring.guru/design-patterns', kind: 'web', lang: 'English', note: 'Design patterns with Java examples' },
+  ],
+  devops: [
+    { label: 'TechWorld with Nana', url: yt('TechWorld with Nana Docker CI/CD'), kind: 'video', lang: 'English', note: 'Docker and CI/CD' },
+    { label: 'Kunal Kushwaha: Git & DevOps', url: yt('Kunal Kushwaha Git GitHub tutorial'), kind: 'video', lang: 'Hinglish', note: 'Git and DevOps bootcamp' },
+    { label: 'Learn Git Branching', url: 'https://learngitbranching.js.org/', kind: 'web', lang: 'English', note: 'Learn Git interactively' },
+  ],
+  projects: [
+    { label: 'Your Project notes', url: '/prep', kind: 'web', lang: 'English', note: 'Pitch, design decisions, limits and likely questions for each project' },
+  ],
+  behavioral: [
+    { label: 'Exponent', url: yt('Exponent behavioral interview STAR'), kind: 'video', lang: 'English', note: 'Mock interviews and the STAR method' },
+    { label: 'Amazon Leadership Principles', url: 'https://www.amazon.jobs/content/en/our-workplace/leadership-principles', kind: 'web', lang: 'English', note: 'Prepare one story for each principle' },
+  ],
+};
+
+export const GENERAL_RESOURCES: StudyResource[] = [
+  { label: 'roadmap.sh: Java', url: 'https://roadmap.sh/java', kind: 'web', lang: 'English', note: 'Full Java roadmap' },
+  { label: 'roadmap.sh: Backend', url: 'https://roadmap.sh/backend', kind: 'web', lang: 'English', note: 'Backend roadmap' },
+];

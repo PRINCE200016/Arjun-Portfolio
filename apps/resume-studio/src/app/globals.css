@@ -528,3 +528,15 @@ button.chip { cursor: pointer; }
   .study-quiz { padding-left: 18px; }
 }
 @media (pointer: coarse) { .study-topic input[type='checkbox'] { width: 20px; height: 20px; } }
+.study-res { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.study-res > summary { padding: 9px 12px; font-weight: 600; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 7px; list-style: none; }
+.study-res > summary::-webkit-details-marker { display: none; }
+.study-res > summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
+.study-res[open] > summary::after { content: '▴'; }
+.study-res ul { list-style: none; margin: 0; padding: 4px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.study-res li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.study-res li:last-child { border-bottom: 0; }
+.study-res li a { font-weight: 600; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+.study-res li a:hover { text-decoration: underline; }
+.study-res li .chip { margin: 0; }
+.study-res > p { padding: 0 12px 10px; }
