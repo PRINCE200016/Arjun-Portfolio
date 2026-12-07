@@ -23,7 +23,7 @@ export async function api<T>(path: string, body?: unknown, init?: RequestInit): 
 }
 
 // ─── Storage: cloud (Upstash) when configured, otherwise this browser ───
-type Key = 'applications' | 'overrides' | 'feed' | 'prefs' | 'jobstate';
+type Key = 'applications' | 'overrides' | 'feed' | 'prefs' | 'jobstate' | 'study';
 let cloud: boolean | null = null;
 
 function localGet<T>(key: Key): T | null {
@@ -178,13 +178,13 @@ export const saveJobState = (s: JobState) => storeSet('jobstate', s);
 
 // ─── Application helpers ────────────────────────────────────────────
 export const STATUS_META: Record<ApplicationStatus, { label: string; color: string }> = {
-  saved: { label: 'Apply later', color: '#8794a1' },
-  applied: { label: 'Applied', color: '#5aa9ff' },
-  oa: { label: 'Online test', color: '#a78bfa' },
-  interview: { label: 'Interview', color: '#e7b04a' },
-  offer: { label: 'Offer', color: '#34c38f' },
-  rejected: { label: 'Rejected', color: '#ef6461' },
-  skipped: { label: 'Not applying', color: '#5b6573' },
+  saved: { label: 'Apply later', color: '#64748b' },
+  applied: { label: 'Applied', color: '#2563eb' },
+  oa: { label: 'Online test', color: '#7c3aed' },
+  interview: { label: 'Interview', color: '#b45309' },
+  offer: { label: 'Offer', color: '#047857' },
+  rejected: { label: 'Rejected', color: '#b91c1c' },
+  skipped: { label: 'Not applying', color: '#94a3b8' },
 };
 export const STATUS_ORDER: ApplicationStatus[] = ['saved', 'applied', 'oa', 'interview', 'offer', 'rejected', 'skipped'];
 

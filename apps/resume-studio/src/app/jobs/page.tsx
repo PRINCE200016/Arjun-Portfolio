@@ -235,9 +235,9 @@ export default function JobsPage() {
                       <span><b style={{ color: 'var(--text-2)', fontWeight: 600 }}>{j.company}</b></span>
                       <span><Icon name="pin" size={13} />{j.location || REGION_LABEL[j.region]}</span>
                       {j.region === 'remote' && <span><Icon name="globe" size={13} />Remote</span>}
-                      {j.visa && <span style={{ color: '#8fe2c1' }}><Icon name="plane" size={13} />Visa sponsorship</span>}
+                      {j.visa && <span style={{ color: 'var(--ok-ink)' }}><Icon name="plane" size={13} />Visa sponsorship</span>}
                       {j.postedAt && <span><Icon name="clock" size={13} />{daysAgo(j.postedAt)}</span>}
-                      {j.deadline && <span style={{ color: '#f3d394' }}><Icon name="calendar" size={13} />Closes {new Date(j.deadline).toLocaleDateString()}</span>}
+                      {j.deadline && <span style={{ color: 'var(--warn-ink)' }}><Icon name="calendar" size={13} />Closes {new Date(j.deadline).toLocaleDateString()}</span>}
                       <span>via {j.sourceLabel}</span>
                     </div>
                     <div className="row" style={{ gap: 8, marginBottom: 4 }}>
@@ -247,7 +247,7 @@ export default function JobsPage() {
                     {(j.blockers?.length ?? 0) > 0 && (
                       <ul className="blockers">
                         {j.blockers.map((b) => (
-                          <li key={b} style={{ color: j.eligibility === 'ineligible' ? '#ffb8b6' : '#f3d394' }}><Icon name="alert" size={13} /> {b}</li>
+                          <li key={b} style={{ color: j.eligibility === 'ineligible' ? 'var(--bad-ink)' : 'var(--warn-ink)' }}><Icon name="alert" size={13} /> {b}</li>
                         ))}
                       </ul>
                     )}
