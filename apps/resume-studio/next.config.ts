@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   experimental: { externalDir: true },
   outputFileTracingRoot: path.join(__dirname, '../..'),
   poweredByHeader: false,
+  // Serverless Chrome for PDF downloads: keep it out of the bundle and ship its compressed binary.
+  serverExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
+  outputFileTracingIncludes: { '/api/pdf': ['./node_modules/@sparticuz/chromium/bin/**'] },
 };
 
 export default nextConfig;

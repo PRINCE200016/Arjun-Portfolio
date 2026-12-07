@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ResumeView from '@/components/ResumeView';
+import FitToWidth from '@/components/FitToWidth';
 import Extras from '@/components/Extras';
 import {
-  api, clearDraft, fileSafe, loadApplications, loadDraft, loadJobState, loadOverrides, printElement, saveApplication, saveDraft,
+  api, clearDraft, exportPdf, fileSafe, loadApplications, loadDraft, loadJobState, loadOverrides, printElement, saveApplication, saveDraft,
   saveJobState, storeSet, uid, withStatus, type JobMeta,
 } from '@/lib/client';
 import type {
@@ -171,11 +172,21 @@ export default function Studio() {
     });
   }, []);
 
-  const download = () => {
+  const pdfName = () => `Arjun_Rajawat_Resume_${fileSafe(d.analysis?.company || 'Company')}`;
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'view' | null>(null);
+  const pdf = async (action: 'download' | 'view') => {
     if (!d.resume) return;
-    const company = fileSafe(d.analysis?.company || 'Company');
-    printElement(resumeRef.current, `Arjun_Rajawat_Resume_${company}`);
+    setPdfBusy(action);
+    setError('');
+    try {
+      await exportPdf(resumeRef.current, pdfName(), 'resume', action);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPdfBusy(null);
+    }
   };
+  const print = () => d.resume && printElement(resumeRef.current, pdfName());
 
   // ─── Step 4: extras ───
   const extras = async (kind: 'cover' | 'outreach' | 'interview') => {
@@ -406,13 +417,20 @@ export default function Studio() {
                 Click any text to edit it. Hover a line to remove it. The page shrinks text slightly to stay on one A4 page.
               </p>
               <div className="paper-wrap">
-                <ResumeView ref={resumeRef} resume={d.resume} editable onChange={onResumeChange} onFitChange={setFits} onTooLong={onTooLong} />
+                <FitToWidth>
+                  <ResumeView ref={resumeRef} resume={d.resume} editable onChange={onResumeChange} onFitChange={setFits} onTooLong={onTooLong} />
+                </FitToWidth>
               </div>
             </div>
-            <aside className="stack" style={{ position: 'sticky', top: 70 }}>
+            <aside className="stack studio-actions">
               <div className="card" style={{ margin: 0 }}>
                 <div className="row">
-                  <button type="button" className="btn primary" onClick={download}>Download PDF</button>
+                  <button type="button" className="btn primary" onClick={() => pdf('download')} disabled={Boolean(pdfBusy)}>
+                    {pdfBusy === 'download' ? <span className="spinner" /> : null} Download PDF
+                  </button>
+                  <button type="button" className="btn" onClick={() => pdf('view')} disabled={Boolean(pdfBusy)}>
+                    {pdfBusy === 'view' ? <span className="spinner" /> : null} View PDF
+                  </button>
                   <button type="button" className="btn" disabled={Boolean(busy)} onClick={save}>
                     {busy === 'save' && <span className="spinner" />} {d.appId ? 'Update tracker' : 'Save to tracker'}
                   </button>
@@ -420,7 +438,8 @@ export default function Studio() {
                 {saved && <div className="alert info">{saved}</div>}
                 {!fits && <div className="alert warn">Still longer than one page. Remove a line or two (red outline).</div>}
                 <p className="muted small" style={{ marginBottom: 0 }}>
-                  In the print window choose <b>Save as PDF</b>, paper <b>A4</b>, margins <b>None</b>, and turn off headers and footers.
+                  A one-page A4 PDF with selectable text, ready for ATS. Prefer printing?{' '}
+                  <button type="button" className="btn sm ghost" style={{ padding: '0 4px', minHeight: 0 }} onClick={print}>Print instead</button>
                 </p>
               </div>
               {d.ats && (

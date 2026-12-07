@@ -417,3 +417,10 @@ button.chip { cursor: pointer; }
 .elig.ineligible { color: #ffb8b6; border-color: rgba(239, 100, 97, 0.45); background: rgba(239, 100, 97, 0.07); }
 .blockers { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; }
 .blockers li { display: flex; gap: 6px; align-items: flex-start; }
+
+/* ─── Studio on small screens: actions above the resume, page scaled to fit ─── */
+.studio-actions { position: sticky; top: 20px; }
+@media (max-width: 1100px) {
+  .grid-2 > .studio-actions { order: -1; position: static; }
+  .paper-wrap { padding: 8px; overflow: hidden; }
+}

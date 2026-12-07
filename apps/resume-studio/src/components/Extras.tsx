@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { copyText, fileSafe, printElement } from '@/lib/client';
+import { copyText, exportPdf, fileSafe, printElement } from '@/lib/client';
 import type { InterviewPrep, JobAnalysis, Outreach, ResumeData, ValidationNote } from '@/lib/types';
 
 interface Props {
@@ -39,6 +39,20 @@ export default function Extras(p: Props) {
   const letterRef = useRef<HTMLDivElement>(null);
   const name = p.resume?.name ? p.resume.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()) : 'Arjun Rajawat';
   const generating = p.busy === tab;
+  const letterName = `${fileSafe(name)}_Cover_Letter_${fileSafe(p.analysis.company || 'Company')}`;
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'view' | null>(null);
+  const [pdfError, setPdfError] = useState('');
+  const letterPdf = async (action: 'download' | 'view') => {
+    setPdfBusy(action);
+    setPdfError('');
+    try {
+      await exportPdf(letterRef.current, letterName, 'letter', action);
+    } catch (e) {
+      setPdfError((e as Error).message);
+    } finally {
+      setPdfBusy(null);
+    }
+  };
 
   return (
     <section className="card">
@@ -63,15 +77,16 @@ export default function Extras(p: Props) {
         <div className="stack">
           {p.coverNotes.map((n, i) => <div key={i} className={`alert ${n.level}`}>{n.message}</div>)}
           <textarea className="textarea" style={{ minHeight: 320 }} value={p.cover} onChange={(e) => p.onCoverChange(e.target.value)} />
+          {pdfError && <div className="alert error">{pdfError}</div>}
           <div className="row">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => printElement(letterRef.current, `${fileSafe(name)}_Cover_Letter_${fileSafe(p.analysis.company || 'Company')}`)}
-            >
-              Download PDF
+            <button type="button" className="btn" disabled={Boolean(pdfBusy)} onClick={() => letterPdf('download')}>
+              {pdfBusy === 'download' && <span className="spinner" />} Download PDF
+            </button>
+            <button type="button" className="btn" disabled={Boolean(pdfBusy)} onClick={() => letterPdf('view')}>
+              {pdfBusy === 'view' && <span className="spinner" />} View PDF
             </button>
             <CopyBtn text={p.cover} />
+            <button type="button" className="btn sm ghost" onClick={() => printElement(letterRef.current, letterName)}>Print</button>
           </div>
           {/* Hidden source for the PDF */}
           <div style={{ position: 'absolute', left: -10000, top: 0 }} aria-hidden="true">

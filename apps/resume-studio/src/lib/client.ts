@@ -254,3 +254,50 @@ export function daysAgo(iso?: string): string {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
   return d <= 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`;
 }
+
+// ─── Real PDF files (rendered on the server; works on phones too) ───
+/**
+ * Sends a clean copy of the resume/letter element to /api/pdf and downloads or opens the PDF.
+ * "view" opens the tab before the request so mobile pop-up blockers allow it.
+ */
+export async function exportPdf(el: HTMLElement | null, fileName: string, kind: 'resume' | 'letter', action: 'download' | 'view') {
+  if (!el) throw new Error('Nothing to export yet.');
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('[contenteditable]').forEach((n) => n.removeAttribute('contenteditable'));
+  clone.querySelectorAll('.r-x, .r-tools, .no-print').forEach((n) => n.remove());
+  clone.classList.remove('overflow');
+
+  const win = action === 'view' ? window.open('', '_blank') : null;
+  if (win) win.document.write('<p style="font-family:sans-serif;padding:24px">Preparing your PDF…</p>');
+  try {
+    const res = await fetch('/api/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ html: clone.outerHTML, fileName, kind }),
+    });
+    if (res.status === 401) {
+      window.location.href = '/login';
+      throw new Error('Please log in again.');
+    }
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(data.error || `Could not create the PDF (${res.status}).`);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    if (action === 'view') {
+      if (win) win.location.href = url;
+      else window.location.href = url; // pop-up blocked: open in this tab
+    } else {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${fileName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) {
+    win?.close();
+    throw e;
+  }
+}

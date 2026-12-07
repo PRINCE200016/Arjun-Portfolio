@@ -70,7 +70,15 @@ export async function generateText(opts: CallOptions): Promise<string> {
   const errors: string[] = [];
   for (const model of MODELS) {
     try {
-      return await callOnce(model, opts, true);
+      try {
+        return await callOnce(model, opts, true);
+      } catch (first) {
+        // Busy or rate-limited ("high demand"): wait a moment and try the same model once more.
+        const st = (first as { status?: number }).status;
+        if (st !== 503 && st !== 429) throw first;
+        await new Promise((r) => setTimeout(r, 1500));
+        return await callOnce(model, opts, true);
+      }
     } catch (e) {
       const status = (e as { status?: number }).status;
       // Some models reject responseSchema; retry once with plain JSON mode.
