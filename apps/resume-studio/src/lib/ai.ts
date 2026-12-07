@@ -1,5 +1,6 @@
 import { generateJson, generateText, S, type GeminiPart } from './gemini';
 import { profileForPrompt, yearsOfExperience } from './profile';
+import { prepForPrompt } from './projectPrep';
 import { canonicalSkills, numbersSupported, profileText, validateBullets } from './validate';
 import { containsKeyword, jobKeywords, norm, resumeText } from './ats';
 import type {
@@ -382,9 +383,13 @@ ${HONESTY}
 - questionsToAsk: 4 smart questions he can ask the interviewer about this role.
 - focusAreas: 4-6 topics to revise before the interview.
 Plain text inside the JSON strings, no markdown.
+For project deep-dive questions, use the PROJECT DEEP DIVES below: base tips on his real design decisions, and include at least one question on a known limit with a tip on how to answer it honestly (what he would do next). Deep-dive notes are for preparation only; never present a known limit as a feature.
 
 CANDIDATE FACTS:
-${profileForPrompt(p)}`,
+${profileForPrompt(p)}
+
+PROJECT DEEP DIVES:
+${prepForPrompt(p.prepNotes, new Set(p.projects.filter((x) => !x.hidden).map((x) => x.id)))}`,
     parts: [{ text: `JOB ANALYSIS: ${JSON.stringify(a)}\n\nJOB DESCRIPTION:\n${jobText.slice(0, 15000)}` }],
     schema: S.obj({
       technical: S.arr(S.obj({ question: S.str, tip: S.str })),

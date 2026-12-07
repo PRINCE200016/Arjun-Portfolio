@@ -32,7 +32,44 @@ const CURATED: Record<string, string[]> = {
     'Parallelized verification and weather enrichment with CompletableFuture; AI discovery plus verification completes in about 11-20 seconds.',
     'Secured the API with hashed session tokens, bcrypt passwords, input validation, rate limiting and XSS-safe rendering; 49 automated tests with JUnit 5 and MockMvc.',
   ],
+  'garden-view-resort': [
+    'Built and deployed the website and booking system for a resort in Khajuraho: a React 19 + Vite site (13 pages) on Vercel and a Spring Boot 3 (Java 17) REST API in Docker, configured with separate Spring profiles for development, production and cloud hosting.',
+    'Wrote the booking engine with Spring Data JPA: a JPQL date-overlap query checks availability against the units of each room type, and pricing covers nights, weekend rates and Indian GST slabs (0/12/18%), with email confirmations over SMTP and a 4-step React booking flow.',
+    'Secured the admin panel with Spring Security, stateless JWT and BCrypt; added SEO with Open Graph tags, schema.org Hotel structured data and a sitemap.',
+  ],
 };
+
+// Projects that are in the resume fact bank but not shown on the portfolio site.
+// Facts checked against each repository's code; only claims that hold today.
+const RESUME_ONLY_PROJECTS: ProfileProject[] = [
+  {
+    id: 'jarvis-microservices',
+    name: 'Jarvis',
+    tagline: 'AI assistant on Spring Cloud microservices',
+    link: 'https://github.com/PRINCE200016/Jarvis',
+    tech: ['Java 17', 'Spring Boot', 'Spring Cloud Gateway', 'Eureka', 'Spring Security', 'JWT', 'PostgreSQL', 'React', 'TypeScript', 'Google Gemini API', 'Docker', 'Nginx'],
+    facts: facts('jarvis-microservices', [
+      'Re-architected an AI assistant from a Next.js / Google Genkit prototype into Java 17 / Spring Boot 3.2 microservices: Spring Cloud Gateway, Eureka discovery, user, AI and chat-history services and a shared library (7 Maven modules, 12 REST endpoints).',
+      'Implemented stateless JWT authentication (HS256 access and refresh tokens, BCrypt) with a custom Spring Cloud Gateway filter that validates tokens and forwards the user identity to downstream services.',
+      'Integrated Google Gemini 2.5 Flash through a WebClient REST client with exponential-backoff retries on HTTP 429 and token-usage tracking; stored per-user, paginated chat history in PostgreSQL.',
+      'Packaged 5 Spring Boot services, an Nginx reverse proxy and the React + TypeScript client into one multi-stage Docker image for free cloud hosting.',
+      'Prototyped the first version in Next.js 15 with Google Genkit tool calling (4 tools), browser speech recognition, Gemini text-to-speech and webcam image questions.',
+    ]),
+  },
+  {
+    id: 'jobify',
+    name: 'Jobify',
+    tagline: 'Job portal REST API (MERN)',
+    link: 'https://github.com/PRINCE200016/Job_Portal',
+    tech: ['Node.js', 'Express', 'MongoDB', 'Mongoose', 'JWT', 'Cloudinary', 'Nodemailer', 'React', 'Redux Toolkit', 'Tailwind CSS'],
+    facts: facts('jobify', [
+      'Designed a REST API in Express 5 and MongoDB/Mongoose for a job portal: 27 endpoints across auth, jobs, applications and users, with JWT authentication, bcrypt password hashing and role-based authorization for job seekers, recruiters and admins.',
+      'Built job search with a 5-field MongoDB text index, multi-criteria filters, sorting and pagination, and aggregation pipelines for recruiter statistics; a unique compound index blocks duplicate applications.',
+      'Implemented resume upload (Multer with 5 MB and file-type limits, then Cloudinary), email notifications with Nodemailer, and a password reset with SHA-256-hashed tokens that expire after 15 minutes.',
+      'Built a React 18 + Redux Toolkit + Tailwind interface with role-guarded routes and dark mode.',
+    ]),
+  },
+];
 
 const DTABLE_CURATED = [
   'Delivered 8 business applications used by client teams (HRMS, attendance, order-to-dispatch, inventory, purchase and sales workflows, ERP dashboards) using JavaScript, Google Apps Script and Google Sheets APIs.',
@@ -72,6 +109,7 @@ export function buildBaseProfile(): Profile {
       p.description,
     ]),
   }));
+  projects.push(...RESUME_ONLY_PROJECTS);
 
   const skillSet = new Set<string>(EXTRA_SKILLS);
   skillCategories.forEach((c) => c.skills.forEach((s) => skillSet.add(s)));
@@ -142,6 +180,7 @@ export function applyOverrides(base: Profile, o: ProfileOverrides | null | undef
     projects: [...base.projects, ...custom].map(withExtra).map((p) => ({ ...p, hidden: hidden.has(p.id) })),
     skills: [...new Set([...base.skills, ...(o.extraSkills ?? [])])].filter((s) => !removed.has(s.toLowerCase())),
     achievements: [...base.achievements, ...facts('ach.x', o.extraAchievements ?? [])],
+    prepNotes: o.prepNotes ?? {},
   };
 }
 

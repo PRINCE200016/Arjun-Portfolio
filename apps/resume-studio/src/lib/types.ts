@@ -51,6 +51,8 @@ export interface Profile {
   /** Every skill the resume may list. Anything else is rejected. */
   skills: string[];
   achievements: Fact[];
+  /** Private interview-prep notes per project id (from the Prep page, stored behind login) */
+  prepNotes?: Record<string, string>;
 }
 
 /** Edits made in the Profile page, merged over the base profile. */
@@ -63,6 +65,8 @@ export interface ProfileOverrides {
   hiddenProjects?: string[];
   extraFacts?: Record<string, string[]>; // projectId or experienceId -> extra fact texts
   customProjects?: { id: string; name: string; tagline: string; link?: string; tech: string[]; facts: string[] }[];
+  /** Private interview-prep notes per project id, edited on the Prep page */
+  prepNotes?: Record<string, string>;
 }
 
 // ─── Job analysis ───────────────────────────────────────────────────

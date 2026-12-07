@@ -63,9 +63,9 @@ Arjun Rajawat is a 26-year-old Apps Script Developer and Java Full Stack Enginee
    - Features: voice and text input, user sign-in, saved conversations, server-side API key via a Spring Boot gateway.
    - GitHub: https://github.com/PRINCE200016/chatbot-avis | Live: https://huggingface.co/spaces/Arjunrajawat/Jarvis
 
-5. Resort Booking & Lead-Capture Website (client: Garden View Resort)
-   - Tech: React, Spring Boot, Supabase, Bootstrap
-   - Features: rooms, restaurant, amenities and gallery; availability check form; click-to-call and WhatsApp enquiries.
+5. Garden View Resort — Website, Booking Engine & Admin Panel (real client: a resort in Khajuraho)
+   - Tech: React 19, Vite, Spring Boot 3 (Java 17), Spring Data JPA, Spring Security with JWT and BCrypt, Gmail SMTP, Docker, Vercel
+   - Features: rooms, a restaurant menu of 204 dishes, event venues and gallery; a 4-step booking flow; availability checked against the units of each room type for the chosen dates; pricing with weekend rates and Indian GST slabs (0/12/18%); email confirmation; JWT-secured admin panel to confirm or cancel bookings; click-to-call and WhatsApp; SEO with schema.org structured data.
    - GitHub: https://github.com/PRINCE200016/Garden-View | Live: https://garden-view-resort.vercel.app
 
 6. SkyCast — Real-Time Weather Dashboard

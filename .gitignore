@@ -48,3 +48,4 @@ firestore-debug.log
 
 # generated resume variants (contain contact details)
 /scratch/resume/output/
+scratch/private/
